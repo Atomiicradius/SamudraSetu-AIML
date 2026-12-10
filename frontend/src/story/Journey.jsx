@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { DATASET_ORDER } from '../data/loadResults.js';
 import { LazyRatioChart } from './LazyChart.jsx';
-import Chapter from './Chapter.jsx';
 
 // ids that get a line, in draw order; persistence is the dashed 1.00x reference.
 function modelsFor(dataset) {
@@ -10,11 +9,11 @@ function modelsFor(dataset) {
     .map((m) => ({ id: m.id, label: m.label, family: m.family }));
 }
 
-export default function Journey({ results }) {
+export default function JourneyPanel({ results }) {
   const [id, setId] = useState('bdi');
   const dataset = results.datasets[id];
   return (
-    <Chapter id="journey" labelledBy="journey-h" hold={0.4}>
+    <section id="journey" className="st-section st-journey" aria-labelledby="journey-h">
       <p className="st-kicker">The whole journey</p>
       <h2 id="journey-h">Every model, as a multiple of persistence</h2>
       <p className="st-body">
@@ -34,6 +33,6 @@ export default function Journey({ results }) {
           label={`MAE as a multiple of persistence for ${dataset.label}, by horizon`} />
       </div>
       <p className="st-note">{dataset.note}</p>
-    </Chapter>
+    </section>
   );
 }

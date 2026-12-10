@@ -1,4 +1,4 @@
-import { jumpTo } from './Shell.jsx';
+import { Link } from 'react-router-dom';
 
 export default function Hero() {
   return (
@@ -12,11 +12,11 @@ export default function Hero() {
           model forecast freight better than just repeating the last value?
         </p>
         <div className="st-cta-row">
-          <button type="button" className="st-btn st-btn-primary" onClick={() => jumpTo('journey')}>Follow the story</button>
-          <button type="button" className="st-btn" onClick={() => jumpTo('explorer')}>Open the explorer</button>
+          <Link className="st-btn st-btn-primary" to="/story">Follow the story</Link>
+          <Link className="st-btn" to="/explorer">Open the explorer</Link>
         </div>
       </div>
-      {/* Globe (Task 7) is mounted here. */}
+      {/* The globe (Task D) is mounted here. */}
       <div id="hero-visual" className="st-hero-visual" aria-hidden="true" />
     </section>
   );

@@ -90,3 +90,20 @@ export function Limitations() {
     </section>
   );
 }
+
+export function NextSteps() {
+  return (
+    <section id="next" className="st-section" aria-labelledby="next-h">
+      <Reveal>
+        <p className="st-kicker">Next steps</p>
+        <h2 id="next-h">What would make this more convincing</h2>
+        <ul className="st-list">
+          <li>More test periods, for example rolling origins across several market regimes, instead of one split per dataset.</li>
+          <li>A multiple-testing correction across the comparisons that carry an interval.</li>
+          <li>Route-level rates from a real source, to replace the simulated series.</li>
+          <li>Refreshing the forecast snapshot on a schedule rather than by hand.</li>
+        </ul>
+      </Reveal>
+    </section>
+  );
+}

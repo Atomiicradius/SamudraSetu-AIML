@@ -1,4 +1,4 @@
-import { HORIZONS, significantWins } from '../data/loadResults.js';
+import { HORIZONS, countIntervalComparisons, significantWins } from '../data/loadResults.js';
 
 // Pure helpers: every figure in the chapters is derived here from the results
 // files, so tests can compare the page with the JSON.
@@ -24,3 +24,23 @@ export function winsFor(dataset, id) {
 }
 
 export const anyWinBeyond = (dataset, horizon) => significantWins(dataset).some((w) => w.horizon > horizon);
+
+
+// The three numbers on the home page, all derived from the results files.
+export function headlineStats(results) {
+  const datasets = Object.values(results.datasets);
+  let best = null;
+  let wins = 0;
+  for (const dataset of datasets) {
+    for (const w of significantWins(dataset)) {
+      wins += 1;
+      if (!best || w.row.ratio < best.row.ratio) best = { ...w, dataset };
+    }
+  }
+  return {
+    leakyWorst: ratioRange(results.datasets.simulated, 'lstm_leaky').max,
+    best, // { horizon, row, dataset } or null
+    wins,
+    comparisons: countIntervalComparisons(results.datasets),
+  };
+}
