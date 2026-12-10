@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
 import { useReducedMotion } from './motion.js';
 
 // react-globe.gl (and three.js) load as their own chunk, only when the hero mounts.
@@ -45,7 +46,18 @@ export default function HeroGlobe() {
   const touch = useMemo(coarse, []);
 
   const points = useMemo(() => Object.values(PORTS), []);
-  const arcs = useMemo(() => ROUTES.map(([a, b]) => ({ startLat: PORTS[a].lat, startLng: PORTS[a].lng, endLat: PORTS[b].lat, endLng: PORTS[b].lng, label: `${PORTS[a].name} to ${PORTS[b].name} (illustrative)` })), []);
+  const allArcs = useMemo(() => ROUTES.map(([a, b]) => ({ startLat: PORTS[a].lat, startLng: PORTS[a].lng, endLat: PORTS[b].lat, endLng: PORTS[b].lng, label: `${PORTS[a].name} to ${PORTS[b].name} (illustrative)` })), []);
+
+  // Arcs are drawn one by one after the globe has scaled in.
+  const [arcCount, setArcCount] = useState(reduced ? ROUTES.length : 0);
+  useEffect(() => {
+    if (reduced) { setArcCount(ROUTES.length); return undefined; }
+    const timer = setInterval(() => setArcCount((n) => (n >= ROUTES.length ? n : n + 1)), 450);
+    const start = setTimeout(() => {}, 0);
+    return () => { clearInterval(timer); clearTimeout(start); };
+  }, [reduced]);
+  const arcs = useMemo(() => allArcs.slice(0, arcCount), [allArcs, arcCount]);
+  const narrow = size.w > 0 && size.w < 700;
 
   useEffect(() => {
     if (!wrap.current || typeof ResizeObserver === 'undefined') return undefined;
@@ -63,12 +75,17 @@ export default function HeroGlobe() {
     c.autoRotateSpeed = 0.45;
     c.enableZoom = false;
     c.enablePan = false;
-    g.pointOfView({ lat: 14, lng: 85, altitude: 2.3 }, 0);
+    const altitude = narrow ? 2.2 : 1.65;
+    if (reduced) { g.pointOfView({ lat: 14, lng: 85, altitude }, 0); return; }
+    // entrance: scale and fade in while the globe sweeps round to India
+    g.pointOfView({ lat: 14, lng: 0, altitude: altitude + 1.2 }, 0);
+    g.pointOfView({ lat: 14, lng: 85, altitude }, 2600);
+    gsap.fromTo(wrap.current, { scale: 0.72, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.8, ease: 'power3.out' });
   };
   const setRotate = (on) => { const c = globe.current?.controls?.(); if (c) c.autoRotate = on && !reduced; };
 
   return (
-    <div className={`st-globe${touch ? ' is-static' : ''}`} ref={wrap}
+    <div className={`st-globe${touch ? ' is-static' : ''}`} ref={wrap} style={reduced || !ok ? undefined : { opacity: 0 }}
       onMouseEnter={() => setRotate(false)} onMouseLeave={() => setRotate(true)}>
       {ok && size.w > 0 ? (
         <Suspense fallback={<Fallback />}>
