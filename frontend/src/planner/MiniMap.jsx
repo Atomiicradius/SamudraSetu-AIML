@@ -13,7 +13,8 @@ export default function MiniMap({ origin, destination }) {
       {[0.25, 0.5, 0.75].map((f) => <line key={f} x1="0" x2={W} y1={H * f} y2={H * f} className="pl-map-grid" />)}
       {[0.25, 0.5, 0.75].map((f) => <line key={`v${f}`} y1="0" y2={H} x1={W * f} x2={W * f} className="pl-map-grid" />)}
       <path d={`M${x1},${y1} Q${cx},${cy} ${x2},${y2}`} className="pl-map-arc" />
-      <circle cx={x1} cy={y1} r="4" className="pl-map-dot" /><circle cx={x2} cy={y2} r="4" className="pl-map-dot is-dest" />
+      <path key={`${origin}-${destination}`} d={`M${x1},${y1} Q${cx},${cy} ${x2},${y2}`} pathLength="1" className="pl-map-draw" />
+      <circle key={`o${origin}`} cx={x1} cy={y1} r="4" className="pl-map-dot pl-pop" /><circle key={`d${destination}`} cx={x2} cy={y2} r="4" className="pl-map-dot is-dest pl-pop" />
       <text x={Math.min(Math.max(x1, 36), W - 36)} y={Math.min(y1 + 15, H - 3)} textAnchor="middle" className="pl-map-label">{origin}</text>
       <text x={Math.min(Math.max(x2, 36), W - 36)} y={Math.max(y2 - 8, 10)} textAnchor="middle" className="pl-map-label">{destination}</text>
     </svg>

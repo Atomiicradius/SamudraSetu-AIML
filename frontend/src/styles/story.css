@@ -349,3 +349,31 @@ body.story-body { background: #070B14; margin: 0; }
   .pl-table { font-size: 0.78rem; }
   .pl-table th, .pl-table td { padding: 8px 4px; white-space: normal; }
 }
+
+/* Planner: tags, voyage, reads, stale badge */
+.pl-tag { font-style: normal; font-size: 0.68rem; letter-spacing: 0.02em; margin-left: 6px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
+.pl-tag.is-forecast { color: var(--timesfm); border-color: rgba(198,244,50,0.5); }
+.pl-tag.is-cost { color: #7DD3FC; border-color: rgba(125,211,252,0.5); }
+.pl-tag.is-scenario { color: #FBBF24; border-color: rgba(251,191,36,0.5); }
+.pl-tag.is-voyage { color: #C4B5FD; border-color: rgba(196,181,253,0.5); }
+.pl-legend { margin: 0; font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+.pl-lede { margin: 0 0 8px; }
+.pl-badge.is-stale { color: #F87171; border-color: rgba(248,113,113,0.5); background: rgba(248,113,113,0.08); border-radius: 12px; }
+.pl-voyage-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 8px 0; }
+.pl-voyage-stats b { display: block; font-size: 1.4rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pl-voyage-stats > div > span { font-size: 0.78rem; color: var(--muted); }
+.pl-voyage .st-chip:disabled { opacity: 0.5; cursor: default; }
+.pl-reads { margin: 0 0 8px; padding-left: 18px; display: grid; gap: 6px; }
+.pl-reads .is-warn { color: #FBBF24; }
+.pl-summary { margin-top: 10px; }
+.pl-summary th { font-weight: 500; }
+.pl-summary .is-total th, .pl-summary .is-total td { border-top: 1px solid rgba(198,244,50,0.5); font-weight: 700; color: var(--ink); }
+.pl-tick { font-variant-numeric: tabular-nums; }
+.pl-flash { animation: pl-flash 0.9s ease-out; }
+@keyframes pl-flash { 0% { color: var(--timesfm); text-shadow: 0 0 12px rgba(198,244,50,0.7); } 100% { text-shadow: none; } }
+.pl-map-draw { fill: none; stroke: var(--timesfm); stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: 1; animation: pl-draw 1s ease-out forwards; filter: drop-shadow(0 0 3px rgba(198,244,50,0.7)); }
+@keyframes pl-draw { to { stroke-dashoffset: 0; } }
+.pl-pop { transform-box: fill-box; transform-origin: center; animation: pl-pop 0.5s ease-out; }
+@keyframes pl-pop { from { transform: scale(0.2); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .pl-map-draw { animation: none; stroke-dashoffset: 0; } .pl-pop, .pl-flash { animation: none; } }
+@media (max-width: 520px) { .pl-voyage-stats { grid-template-columns: minmax(0, 1fr); } }
