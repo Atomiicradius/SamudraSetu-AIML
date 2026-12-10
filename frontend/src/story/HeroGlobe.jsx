@@ -82,7 +82,6 @@ export default function HeroGlobe() {
             arcDashLength={0.45} arcDashGap={0.25} arcDashAnimateTime={reduced ? 0 : 3200} arcLabel="label" />
         </Suspense>
       ) : <Fallback />}
-      <span className="st-globe-note">Illustrative coal routes between real ports</span>
     </div>
   );
 }

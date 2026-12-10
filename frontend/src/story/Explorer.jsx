@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { DATASET_ORDER, HORIZONS, formatCi, formatRatio } from '../data/loadResults.js';
 import { modelColor } from './charts/explorerOption.js';
 import { ExplorerChart, WithFallback } from './LazyExtras.jsx';
-import Reveal from './Reveal.jsx';
 
 const ORDER = ['persistence', 'drift', 'holt', 'lstm_leaky', 'lstm_v2', 'lstm_v3', 'lstm_wf', 'timesfm'];
 const fmt = (v, d) => (v == null ? '-' : v.toFixed(d));
@@ -34,7 +33,7 @@ export default function Explorer({ results }) {
 
   return (
     <section id="explorer" className="st-section" aria-labelledby="explorer-h">
-      <Reveal>
+      <>
         <p className="st-kicker">Explorer</p>
         <h2 id="explorer-h">Compare every model on every dataset</h2>
         <p className="st-body">
@@ -114,7 +113,7 @@ export default function Explorer({ results }) {
           <p>Calibrated coverage is TimesFM&apos;s P10 to P90 range rescaled per horizon (split conformal, 80% target), fitted on pre-test windows only and applied once to the test windows.</p>
           <p>Persistence never predicts a direction, so its direction accuracy is n/a. Error vs persistence is MAE divided by persistence MAE.</p>
         </div>
-      </Reveal>
+      </>
     </section>
   );
 }

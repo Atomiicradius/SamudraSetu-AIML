@@ -9,6 +9,7 @@ export default function MethodPage() {
           <Method results={results} />
           <Limitations />
           <NextSteps />
+          <p className="st-note st-legacy-note">Looking for the earlier prototype? <a className="st-inline" href="/legacy">Open the original dashboard</a>.</p>
         </>
       )}
     </DataGate>

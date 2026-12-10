@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
+import InfoTip from './InfoTip.jsx';
 import { ConeChart, WithFallback } from './LazyExtras.jsx';
-import Reveal from './Reveal.jsx';
 
 export function Method({ results }) {
   const p = results.datasets.bdi.protocol;
   return (
     <section id="method" className="st-section" aria-labelledby="method-h">
-      <Reveal>
+      <>
         <p className="st-kicker">Data and method</p>
         <h2 id="method-h">What is real, what is simulated, and how it was scored</h2>
         <div className="st-table-wrap">
@@ -31,7 +31,7 @@ export function Method({ results }) {
           <li>Early stopping uses the validation block (or walk-forward folds on the indices); the test set is read once.</li>
           <li>Paired moving-block bootstrap of the MAE ratio vs persistence, blocks of {p.bootstrapBlock ?? 20}, {(p.bootstrapResamples ?? 2000).toLocaleString('en-US')} resamples.</li>
         </ol>
-      </Reveal>
+      </>
     </section>
   );
 }
@@ -50,7 +50,7 @@ export function LiveForecast() {
 
   return (
     <section id="live" className="st-section" aria-labelledby="live-h">
-      <Reveal>
+      <>
         <p className="st-kicker">Live forecast</p>
         <h2 id="live-h">Where the models see the Baltic Dry Index going</h2>
         {snapshot && (
@@ -60,14 +60,17 @@ export function LiveForecast() {
               only produces four outputs (7, 14, 30 and 60 steps), shown as points. Given the results above, treat both as scenarios, not predictions.
             </p>
             <div className="st-panel">
+              <div className="st-panel-title">
+                <span>{snapshot.target_label}: history and 60-step forecast</span>
+                <InfoTip label="About this snapshot" text={`${snapshot.note} ${snapshot.history_note}`} />
+              </div>
               <WithFallback height={380}><ConeChart snapshot={snapshot} /></WithFallback>
             </div>
-            <p className="st-note">{snapshot.note} {snapshot.history_note}</p>
           </>
         )}
         {missing && <p className="st-body" role="status">The live forecast snapshot has not been generated yet. Run backend/training/make_live_forecast.py.</p>}
         {!snapshot && !missing && <p className="st-body" role="status">Loading the snapshot…</p>}
-      </Reveal>
+      </>
     </section>
   );
 }
@@ -75,7 +78,7 @@ export function LiveForecast() {
 export function Limitations() {
   return (
     <section id="limits" className="st-section" aria-labelledby="limits-h">
-      <Reveal>
+      <>
         <p className="st-kicker">Limitations</p>
         <h2 id="limits-h">What this does not show</h2>
         <ul className="st-list">
@@ -86,7 +89,7 @@ export function Limitations() {
           <li>The live forecast is a precomputed snapshot, and its TimesFM band is the raw range, not the calibrated one.</li>
           <li>The BCI data ends in March 2025.</li>
         </ul>
-      </Reveal>
+      </>
     </section>
   );
 }
@@ -94,7 +97,7 @@ export function Limitations() {
 export function NextSteps() {
   return (
     <section id="next" className="st-section" aria-labelledby="next-h">
-      <Reveal>
+      <>
         <p className="st-kicker">Next steps</p>
         <h2 id="next-h">What would make this more convincing</h2>
         <ul className="st-list">
@@ -103,7 +106,7 @@ export function NextSteps() {
           <li>Route-level rates from a real source, to replace the simulated series.</li>
           <li>Refreshing the forecast snapshot on a schedule rather than by hand.</li>
         </ul>
-      </Reveal>
+      </>
     </section>
   );
 }

@@ -6,6 +6,7 @@ import DotBackground from './DotBackground.jsx';
 import Navbar from './Navbar.jsx';
 import SmoothScroll from './SmoothScroll.jsx';
 import { getLenis, reducedMotionNow } from './motion.js';
+import { useTextReveal } from './useTextReveal.js';
 import '../styles/story.css';
 
 // Lime wipe plus a quick fade between routes. Opacity only: a transform on an
@@ -34,6 +35,8 @@ export default function Layout() {
     return () => document.body.classList.remove('story-body');
   }, []);
 
+  useTextReveal(mainRef, pathname);
+
   // Every route starts at the top.
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
@@ -53,11 +56,6 @@ export default function Layout() {
           <Outlet />
         </Suspense>
       </main>
-      <footer className="st-footer">
-        <span>SamudraSetu · LSTM and TimesFM compared with persistence and Holt baselines</span>
-        {/* Plain link on purpose: a full page load keeps the two stylesheets apart. */}
-        <a href="/legacy">Original dashboard (earlier prototype)</a>
-      </footer>
     </div>
   );
 }

@@ -4,7 +4,6 @@ import CountUp from '../story/CountUp.jsx';
 import DataGate from '../story/DataGate.jsx';
 import Hero from '../story/Hero.jsx';
 import JourneyPanel from '../story/Journey.jsx';
-import Reveal from '../story/Reveal.jsx';
 import { headlineStats } from '../story/storyMath.js';
 
 function Stat({ label, children }) {
@@ -27,7 +26,7 @@ function Headline({ results }) {
   const s = headlineStats(results);
   return (
     <section className="st-section st-headline" aria-label="Headline numbers">
-      <Reveal className="st-stats">
+      <div className="st-stats">
         <Stat label="worst error multiple of the first, leaky LSTM vs persistence on the simulated series">
           <CountUp value={s.leakyWorst} decimals={1} suffix="×" />
         </Stat>
@@ -39,7 +38,7 @@ function Headline({ results }) {
         <Stat label={`of ${s.comparisons} comparisons with an interval stayed entirely below persistence`}>
           <CountUp value={s.wins} decimals={0} />
         </Stat>
-      </Reveal>
+      </div>
       <p className="st-note">A ratio below 1.00× means a smaller average error than repeating the last value.
         {s.best && ` Best case here: ${formatRatio(s.best.row.ratio, 2)}.`}</p>
     </section>
