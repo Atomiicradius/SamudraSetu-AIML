@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { SECTIONS } from './sections.js';
+import SmoothScroll from './SmoothScroll.jsx';
+import { getLenis, reducedMotionNow } from './motion.js';
 
 // Which section is closest to the top third of the viewport.
 function useActiveSection() {
@@ -23,8 +25,9 @@ function useActiveSection() {
 export function jumpTo(id) {
   const el = document.getElementById(id);
   if (!el) return;
-  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  const lenis = getLenis();
+  if (lenis) lenis.scrollTo(el, { offset: -56 });
+  else el.scrollIntoView({ behavior: reducedMotionNow() ? 'auto' : 'smooth', block: 'start' });
   el.setAttribute('tabindex', '-1');
   el.focus({ preventScroll: true });
 }
@@ -40,6 +43,7 @@ export function Shell({ children }) {
 
   return (
     <div className="story-root">
+      <SmoothScroll />
       <a className="st-skip" href="#main" onClick={(e) => { e.preventDefault(); jumpTo('main'); }}>Skip to content</a>
       <header className="st-nav">
         <a className="st-brand" href="#top" onClick={(e) => { e.preventDefault(); jumpTo('top'); }}>

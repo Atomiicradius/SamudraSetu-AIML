@@ -79,3 +79,9 @@ body.story-body { background: #070B14; margin: 0; }
   .st-rail, .st-nav-links { display: none; }
   .st-nav-now { text-align: right; }
 }
+
+/* Chapters: full viewport, content centred. Pinning is added by <Chapter>. */
+.st-chapter { min-height: 100vh; display: flex; align-items: center; padding: 72px clamp(16px, 6vw, 80px) 40px; border-bottom: 1px solid var(--line); }
+.st-chapter-inner { width: 100%; max-width: 1180px; margin: 0 auto; will-change: opacity, transform, filter; }
+@media (max-width: 899px), (max-height: 639px) { .st-chapter { min-height: 0; padding-top: 56px; padding-bottom: 56px; } }
+@media (prefers-reduced-motion: reduce) { .st-chapter-inner { will-change: auto; } }
