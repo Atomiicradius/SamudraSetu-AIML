@@ -104,7 +104,7 @@ def old_lstm_predictions(master: pd.DataFrame, end_dates: np.ndarray) -> np.ndar
     return out * scale[t] + mean[t]  # columns are the 7/14/30/60-day forecasts
 
 
-def timesfm_predictions(rate_full: np.ndarray, origin_pos: np.ndarray):
+def timesfm_predictions(rate_full: np.ndarray, origin_pos: np.ndarray, infer_is_positive: bool = True):
     """Zero-shot TimesFM 2.5 forecasts -> (point, q10, q90), each (N, 4) in USD/MT.
 
     API (read from timesfm 3.0.2 source, timesfm/timesfm_2p5/timesfm_2p5_torch.py):
@@ -120,7 +120,7 @@ def timesfm_predictions(rate_full: np.ndarray, origin_pos: np.ndarray):
     model.compile(timesfm.ForecastConfig(
         max_context=TIMESFM_CONTEXT, max_horizon=TIMESFM_MAX_HORIZON,
         normalize_inputs=True, use_continuous_quantile_head=True,
-        force_flip_invariance=True, infer_is_positive=True, fix_quantile_crossing=True,
+        force_flip_invariance=True, infer_is_positive=infer_is_positive, fix_quantile_crossing=True,
         per_core_batch_size=TIMESFM_BATCH,
     ))
     print(f"TimesFM loaded from {TIMESFM_REPO} in {time.time() - t0:.0f}s; forecasting "

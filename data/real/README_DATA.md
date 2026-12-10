@@ -64,6 +64,13 @@ Benchmark numbers that came with the original bundle are not included: they were
 - **Not in the repo:** the source terms may not allow redistribution, so this file is listed in `.gitignore`. Anyone cloning the repo must download it again from Investing.com and save it at `data/real/raw/bdi_daily_2006_2026.csv`. `backend/training/evaluate_bdi.py` stops with a message if the file is missing.
 - **Use:** target only (univariate); not merged with the BDRY or macro columns.
 
+### 1.7 `raw/bci_daily_2012_2025.csv` — Baltic Capesize Index (not committed)
+- **What it is:** Baltic Capesize Index daily history, taken from Investing.com "Baltic Capesize" history. Columns `date`, `bci_points`.
+- **Unit:** index points (an assessed index, not a traded price, not USD/MT).
+- **Coverage:** 3,172 weekday rows, `2012-07-04` to `2025-03-31`. The file ends in March 2025. About 152 weekdays in that range have no row (mostly holidays); rows are used as given and any gap would be forward-filled only.
+- **Negative values:** the index is genuinely negative from `2020-01-31` to `2020-05-14` (44 rows, minimum -372). These rows are kept, so nothing that uses this series may take logs or divide by the level.
+- **Not in the repo:** the source terms may not allow redistribution, so the file is listed in `.gitignore`. Anyone cloning the repo must download it again and save it at `data/real/raw/bci_daily_2012_2025.csv`. `backend/training/evaluate_bci.py` stops with a message if it is missing.
+
 ---
 
 ## 2. What is present vs. what is still missing

@@ -22,3 +22,4 @@ frontend/dist/
 
 # Baltic Dry Index source file (not redistributable; download it yourself)
 data/real/raw/bdi_daily_2006_2026.csv
+data/real/raw/bci_daily_2012_2025.csv

@@ -55,6 +55,19 @@ const DATASETS = [
     notice: 'Real daily Baltic Dry Index, in index points. It is an assessed index, '
       + 'not a traded price or a route rate, and not in USD/MT or USD/share.',
   },
+  {
+    id: 'bci',
+    label: 'Real index (Baltic Capesize)',
+    url: `${import.meta.env.BASE_URL}bci_eval_results.json`,
+    unit: 'points',
+    axisPrefix: '',
+    tooltipUnit: 'points',
+    digits: 1,
+    widthDigits: 0,
+    errorLabel: 'index points',
+    notice: 'Real daily Baltic Capesize Index, an assessed index in points, not a traded price or a route rate. '
+      + 'The data ends in March 2025, and the index was negative in early 2020, so percentage errors are not shown.',
+  },
 ];
 const HORIZONS = [7, 14, 30, 60];
 
@@ -227,7 +240,7 @@ export default function ModelComparison() {
                   )}
                 </div>
                 <ResponsiveContainer width="100%" height={280}>
-                  <BarChart data={chartRows} margin={{ top: 12, right: 16, bottom: 8, left: 0 }}>
+                  <BarChart data={chartRows} margin={{ top: 12, right: 76, bottom: 8, left: 0 }}>
                     <CartesianGrid stroke="var(--border-subtle)" vertical={false} />
                     <XAxis
                       dataKey="label"
@@ -252,7 +265,7 @@ export default function ModelComparison() {
                         y={baselineMae}
                         stroke="var(--text-secondary)"
                         strokeDasharray="4 4"
-                        label={{ value: 'persistence', position: 'insideTopRight', fontSize: 10, fill: 'var(--text-secondary)' }}
+                        label={{ value: 'persistence', position: 'right', fontSize: 10, fill: 'var(--text-secondary)' }}
                       />
                     )}
                     <Bar dataKey="mae" radius={[4, 4, 0, 0]} isAnimationActive={false}>
@@ -273,11 +286,10 @@ export default function ModelComparison() {
                       <th scope="col">RMSE ({dataset.unit})</th>
                       <th scope="col">MAPE (%)</th>
                       <th scope="col">Direction (%)</th>
-                      <th scope="col">Error vs persistence</th>
-                      {hasCi && <th scope="col">MAE ratio vs persistence, 95% interval</th>}
+                      <th scope="col">MAE vs persistence{hasCi ? ' (95% interval)' : ''}</th>
                       <th scope="col">P10-P90 coverage (%)</th>
                       <th scope="col">Calibrated coverage (%)</th>
-                      <th scope="col">Band width ({dataset.unit}), raw / calibrated</th>
+                      <th scope="col">Band width ({dataset.unit}), raw / cal.</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -289,18 +301,17 @@ export default function ModelComparison() {
                         </th>
                         <td>{fmt(row.mae, dataset.digits)}</td>
                         <td>{fmt(row.rmse, dataset.digits)}</td>
-                        <td>{fmt(row.mape, 2)}</td>
+                        <td>{fmt(row.mape, 2, 'n/a')}</td>
                         <td>{fmt(row.direction, 1, 'n/a')}</td>
-                        <td className={isNum(row.multiple) && row.multiple < 1 ? 'cmp-better' : undefined}>
+                        <td
+                          className={(Array.isArray(row.ci) ? row.sigBetter : isNum(row.multiple) && row.multiple < 1)
+                            ? 'cmp-better' : undefined}
+                          title={Array.isArray(row.ci) && row.sigBetter ? 'Interval entirely below 1.00' : undefined}
+                        >
                           {isNum(row.multiple) ? `${row.multiple.toFixed(2)}×` : '-'}
+                          {Array.isArray(row.ci) && ` [${row.ci[0].toFixed(2)}, ${row.ci[1].toFixed(2)}]`}
+                          {Array.isArray(row.ci) && row.sigBetter && ' ✓'}
                         </td>
-                        {hasCi && (
-                          <td className={row.sigBetter ? 'cmp-better' : undefined}>
-                            {Array.isArray(row.ci)
-                              ? `${row.ratio.toFixed(2)} [${row.ci[0].toFixed(2)}, ${row.ci[1].toFixed(2)}]${row.sigBetter ? ' better' : ''}`
-                              : '-'}
-                          </td>
-                        )}
                         <td>{fmt(row.coverage, 1)}</td>
                         <td>{fmt(row.coverageCal, 1)}</td>
                         <td>

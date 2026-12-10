@@ -2896,12 +2896,15 @@ a {
 }
 .cmp-table th,
 .cmp-table td {
-  padding: 9px 12px;
+  padding: 8px 8px;
   text-align: right;
   white-space: nowrap;
   border-bottom: 1px solid var(--border-subtle);
 }
 .cmp-table thead th {
+  white-space: normal;
+  vertical-align: bottom;
+  line-height: 1.25;
   background: var(--bg-subtle);
   font-size: 0.72rem;
   font-weight: 600;
