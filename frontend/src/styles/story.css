@@ -126,3 +126,20 @@ body.story-body { background: #070B14; margin: 0; }
   .st-hero-visual { min-height: 220px; }
   .st-split { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---- explorer, tables, notes ---- */
+.st-controls { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; }
+.st-callout { margin: 8px 0 16px; padding: 10px 14px; border-left: 3px solid var(--timesfm); background: rgba(198, 244, 50, 0.06); color: #C7D2E3; border-radius: 0 8px 8px 0; max-width: 90ch; }
+.st-table-wrap { overflow-x: auto; margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.st-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.st-table th, .st-table td { padding: 10px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.st-table thead th { color: var(--muted); font-weight: 500; font-size: 0.76rem; white-space: normal; vertical-align: bottom; }
+.st-table th:first-child, .st-table tbody th { text-align: left; font-weight: 600; }
+.st-table tbody tr:last-child th, .st-table tbody tr:last-child td { border-bottom: 0; }
+.st-table .is-baseline th, .st-table .is-baseline td { background: rgba(230, 237, 247, 0.05); }
+.st-table .is-better { color: var(--timesfm); font-weight: 700; }
+.st-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; }
+.st-table-text td, .st-table-text th { white-space: normal; text-align: left; }
+.st-real { color: var(--timesfm); font-weight: 600; }
+.st-sim { color: var(--leaky); font-weight: 600; }
+.st-notes p { color: var(--muted); font-size: 0.8rem; line-height: 1.55; margin: 10px 0 0; max-width: 90ch; }

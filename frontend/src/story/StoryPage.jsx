@@ -1,12 +1,11 @@
+import Explorer from './Explorer.jsx';
 import Hero from './Hero.jsx';
 import Journey from './Journey.jsx';
 import { Chapter1, Chapter2, Chapter3, Chapter4, Chapter5, Chapter6, Chapter7, Chapter8 } from './Chapters.jsx';
+import { LiveForecast, Limitations, Method } from './Sections.jsx';
 import { Shell } from './Shell.jsx';
-import { SECTIONS } from './sections.js';
 import { useStoryData } from './useStoryData.js';
 import '../styles/story.css';
-
-const LATER = ['explorer', 'method', 'live', 'limits'];
 
 export default function StoryPage() {
   const { results, facts, error } = useStoryData();
@@ -31,13 +30,12 @@ export default function StoryPage() {
           <Chapter6 results={results} facts={facts} />
           <Chapter7 results={results} facts={facts} />
           <Chapter8 results={results} facts={facts} />
+          <Explorer results={results} />
+          <Method results={results} />
+          <LiveForecast />
+          <Limitations />
         </>
       )}
-      {SECTIONS.filter((s) => LATER.includes(s.id)).map((s) => (
-        <section key={s.id} id={s.id} className="st-section" aria-labelledby={`${s.id}-h`}>
-          <h2 id={`${s.id}-h`}>{s.title}</h2>
-        </section>
-      ))}
     </Shell>
   );
 }

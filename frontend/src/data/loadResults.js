@@ -144,6 +144,11 @@ export function normaliseDataset(id, raw) {
     testOrigins: raw.test_origins ? { first: raw.test_origins.first, last: raw.test_origins.last } : null,
     hasCi: Object.values(horizons).some((h) => Object.values(h.models).some((m) => m.ci)),
     macro,
+    protocol: {
+      purgeRows: num(raw.split?.purge_rows) ?? num(raw.timesfm_calibration?.purge_rows),
+      bootstrapBlock: num(raw.bootstrap?.block_length),
+      bootstrapResamples: num(raw.bootstrap?.resamples),
+    },
     lstmV3: raw.lstm_v3
       ? { loss: raw.lstm_v3.loss, inputs: raw.lstm_v3.inputs, shrinkage: raw.lstm_v3.shrinkage_per_horizon }
       : null,
