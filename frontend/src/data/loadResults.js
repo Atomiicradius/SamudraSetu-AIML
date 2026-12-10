@@ -2,8 +2,8 @@
 // Every number shown by the story and the explorer must come from here.
 //
 // normalised = {
-//   datasets: { [id]: Dataset },        // ids: simulated, bdry, bdi, bci
-//   order: ['simulated', 'bdry', 'bdi', 'bci'],
+//   datasets: { [id]: Dataset },        // ids: simulated, bdry, bdi, bci, bpi, bhsi
+//   order: ['simulated', 'bdry', 'bdi', 'bci', 'bpi', 'bhsi'],
 // }
 // Dataset = {
 //   id, label, shortLabel, target, unit, unitLong, digits, nTestWindows,
@@ -80,9 +80,29 @@ const DATASET_META = {
     digits: 1,
     note: 'An assessed index in points. The data ends in March 2025 and the index was negative in early 2020, so percentage errors are not shown.',
   },
+  bpi: {
+    file: 'bpi_eval_results.json',
+    label: 'Real index (Baltic Panamax)',
+    shortLabel: 'BPI',
+    target: 'Baltic Panamax Index',
+    unit: 'points',
+    unitLong: 'index points',
+    digits: 1,
+    note: 'An assessed index in points for Panamax vessels. The data ends in March 2025.',
+  },
+  bhsi: {
+    file: 'bhsi_eval_results.json',
+    label: 'Real index (Baltic Handysize)',
+    shortLabel: 'BHSI',
+    target: 'Baltic Handysize Index',
+    unit: 'points',
+    unitLong: 'index points',
+    digits: 1,
+    note: 'An assessed index in points for Handysize vessels. The data ends in March 2025.',
+  },
 };
 
-export const DATASET_ORDER = ['simulated', 'bdry', 'bdi', 'bci'];
+export const DATASET_ORDER = ['simulated', 'bdry', 'bdi', 'bci', 'bpi', 'bhsi'];
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const num = (v) => (isNum(v) ? v : null);

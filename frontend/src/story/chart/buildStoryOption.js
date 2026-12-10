@@ -15,7 +15,7 @@ export const MODELS = {
 };
 
 // The LSTM row to show in the heat-map for each dataset (the final model of that experiment).
-const HEAT_LSTM = { simulated: 'lstm_v2', bdry: 'lstm_v3', bdi: 'lstm_wf', bci: 'lstm_wf' };
+const HEAT_LSTM = { simulated: 'lstm_v2', bdry: 'lstm_v3', bdi: 'lstm_wf', bci: 'lstm_wf', bpi: 'lstm_wf', bhsi: 'lstm_wf' };
 
 export const clamp01 = (v) => Math.min(1, Math.max(0, v));
 export const ease = (t) => 1 - (1 - clamp01(t)) ** 3;
@@ -156,7 +156,7 @@ export function heatColor(ratio) {
 
 export function heatRows(results) {
   const rows = [];
-  for (const id of ['simulated', 'bdry', 'bdi', 'bci']) {
+  for (const id of ['simulated', 'bdry', 'bdi', 'bci', 'bpi', 'bhsi']) {
     const d = results.datasets[id];
     rows.push({ dataset: d, key: HEAT_LSTM[id], label: `${d.shortLabel} \u00b7 LSTM` });
     rows.push({ dataset: d, key: 'timesfm', label: `${d.shortLabel} \u00b7 TimesFM` });

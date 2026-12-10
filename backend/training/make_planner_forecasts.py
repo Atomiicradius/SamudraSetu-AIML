@@ -14,10 +14,10 @@ window, and for persistence, Holt, LSTM and TimesFM the point forecast at 7, 14,
   evaluated ones (same split, train-only scaler, chosen loss and shrinkage, same
   seeds) and applied to the latest rows.
 * Panamax (BPI), Supramax (BSI) and Handysize (BHSI) are used only if a CSV named
-  bpi_*.csv, bsi_*.csv or bhsi_*.csv with columns date,<name>_points exists. No
-  such file ships with the repository, and no walk-forward evaluation exists for
-  those indices, so for them only persistence, Holt and TimesFM are produced and
-  the LSTM entry is null.
+  bpi_*.csv, bsi_*.csv or bhsi_*.csv with columns date,<name>_points exists (these
+  files are git-ignored). BPI and BHSI have an evaluation (evaluate_index.py), so
+  their LSTM uses the BCI recipe with the loss and shrinkage chosen there. An index
+  without an evaluation file gets persistence, Holt and TimesFM only (LSTM null).
 Steps are business-day rows; future dates are plain weekdays (no holidays).
 """
 
@@ -86,8 +86,9 @@ def lstm_bdi(rate, dates) -> np.ndarray:
     return rate[-1] * np.exp(bdi.ensemble_log(models, x)[0] * chosen["shrinkage"])
 
 
-def lstm_bci(rate, dates) -> np.ndarray:
-    chosen = json.loads(bci.OUT_PATH.read_text(encoding="utf-8"))["lstm_wf"]["chosen"]
+def lstm_bci(rate, dates, results_path=None) -> np.ndarray:
+    """BCI recipe (also used for BPI and BHSI, whose evaluation uses the same code)."""
+    chosen = json.loads((results_path or bci.OUT_PATH).read_text(encoding="utf-8"))["lstm_wf"]["chosen"]
     n = len(rate)
     feat = bci.features(rate)
     train_end = int(n * v2.TRAIN_FRAC)
@@ -142,7 +143,9 @@ def main() -> None:
             continue
         df, col = loaded
         rate, dates = df[col].to_numpy(dtype=np.float64), df["date"].to_numpy()
-        out["indices"][code] = build(code, label, rate, dates, None, bool((rate > 0).all()))
+        results_path = ROOT / "data" / "model" / f"{code}_eval_results.json"
+        lstm = lstm_bci(rate, dates, results_path) if results_path.exists() else None  # None: not evaluated
+        out["indices"][code] = build(code, label, rate, dates, lstm, False)
     OUT.write_text(json.dumps(out, indent=1), encoding="utf-8")
     for code, d in out["indices"].items():
         print(f"{code} as of {d['as_of']}: last {d['last']:.0f}, TimesFM {d['forecasts']['timesfm']['7']['median']:.0f} @7, "

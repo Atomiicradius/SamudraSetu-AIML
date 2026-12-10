@@ -71,6 +71,13 @@ Benchmark numbers that came with the original bundle are not included: they were
 - **Negative values:** the index is genuinely negative from `2020-01-31` to `2020-05-14` (44 rows, minimum -372). These rows are kept, so nothing that uses this series may take logs or divide by the level.
 - **Not in the repo:** the source terms may not allow redistribution, so the file is listed in `.gitignore`. Anyone cloning the repo must download it again and save it at `data/real/raw/bci_daily_2012_2025.csv`. `backend/training/evaluate_bci.py` stops with a message if it is missing.
 
+### 1.7b `raw/bpi_daily_2012_2025.csv` and `raw/bhsi_daily_2012_2025.csv` — Baltic Panamax and Handysize Indices (not committed)
+- **What they are:** daily history of the Baltic Panamax Index (`date`, `bpi_points`) and the Baltic Handysize Index (`date`, `bhsi_points`), supplied by the project author as downloaded files in the same format as the BCI file. The download site is not recorded in the files themselves, so treat the source terms as unconfirmed.
+- **Unit:** index points (assessed indices, not traded prices, not USD/MT).
+- **Coverage:** BPI 3,168 rows and BHSI 3,173 rows, both `2012-07-04` to `2025-03-31`. Checked: no nulls, no negatives, no duplicate dates, longest gap 14 days. Rows are used as given and any gap would be forward-filled only.
+- **Not in the repo:** the source terms may not allow redistribution, so both files are listed in `.gitignore`. Save them at `data/real/raw/bpi_daily_2012_2025.csv` and `data/real/raw/bhsi_daily_2012_2025.csv`. `backend/training/evaluate_index.py bpi|bhsi` stops with a message if the file is missing.
+- **Use:** evaluation with the BCI recipe (`evaluate_index.py`), then the planner page (`make_planner_forecasts.py`). The committed outputs are `frontend/public/bpi_eval_results.json`, `bhsi_eval_results.json` and the 60-point display windows in `planner_forecasts.json`.
+
 ### 1.8 `raw/DCOILBRENTEU.csv` and `raw/DEXINUS.csv` — FRED macro inputs (not committed)
 - **Sources:** Brent spot (FRED, `DCOILBRENTEU`, USD per barrel) and USD/INR (FRED, `DEXINUS`, INR per USD). Both start `2006-01-03` and run to December 2026.
 - **Missing days:** FRED marks missing days with an empty value. They are parsed with `pd.to_numeric(errors="coerce")` and forward-filled only (no backfill), then aligned to the Baltic Dry Index rows with a backward `merge_asof` and forward-fill.

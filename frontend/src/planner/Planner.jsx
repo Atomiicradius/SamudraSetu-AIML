@@ -8,7 +8,8 @@ import CostImpact from './CostImpact.jsx';
 import ModelCards from './ModelCards.jsx';
 import PlannerForm from './PlannerForm.jsx';
 import { buildPlannerOption } from './plannerChartOption.js';
-import { costRows, edgeStatus, indexFor, modelForecasts, plainRead, scenarioLines, testedRow } from './plannerMath.js';
+import { costRows, indexFor, modelForecasts, modelReads, scenarioLines, staleInfo, totals } from './plannerMath.js';
+import VoyageCard from './VoyageCard.jsx';
 import { money } from './CostImpact.jsx';
 
 export const PROXY_BADGE = 'BDI proxy, no class-specific index in this build';
@@ -23,7 +24,7 @@ export function usePlannerData() {
   return state;
 }
 
-export function PlannerView({ snapshot, results, initial = DEFAULT_SCENARIO }) {
+export function PlannerView({ snapshot, results, initial = DEFAULT_SCENARIO, today = new Date() }) {
   const [sc, setSc] = useState(initial);
   const [hidden, setHidden] = useState([]);
   const h = sc.horizon_steps;
@@ -32,8 +33,10 @@ export function PlannerView({ snapshot, results, initial = DEFAULT_SCENARIO }) {
   const option = useMemo(() => buildPlannerOption({ index, h, forecasts, hidden }), [index, h, forecasts, hidden]);
   const rows = costRows(forecasts, sc.cargo_quantity_mt, sc.reference_rate_usd_per_mt);
   const lead = forecasts.find((f) => f.key === 'timesfm') ?? forecasts[0];
-  const read = plainRead(lead, testedRow(results, code, lead.key, h));
+  const reads = modelReads(forecasts, results, code, h);
+  const stale = staleInfo(index, today);
   const adj = scenarioLines(sc, sc.cargo_quantity_mt, sc.reference_rate_usd_per_mt);
+  const summary = { label: lead.label, ...totals(rows.find((r) => r.key === lead.key).mid, adj) };
   const toggle = (k) => setHidden((x) => (x.includes(k) ? x.filter((y) => y !== k) : [...x, k]));
 
   return (
@@ -48,6 +51,12 @@ export function PlannerView({ snapshot, results, initial = DEFAULT_SCENARIO }) {
             <span className="pl-index" data-testid="index-code">{code.toUpperCase()}</span>
             <span>{index.label}, last value {Math.round(index.last).toLocaleString('en-US')} {index.unit} as of {index.as_of}</span>
             {proxy && <span className="pl-badge" data-testid="proxy-badge">{PROXY_BADGE}</span>}
+            {stale.stale && (
+              <span className="pl-badge is-stale" data-testid="stale-badge" role="status">
+                Index data ends {index.as_of}; the source download window stopped there.
+                {code !== 'bdi' && snapshot.indices.bdi && ` The Baltic Dry Index data runs to ${snapshot.indices.bdi.as_of}.`}
+              </span>
+            )}
           </div>
           <div className="pl-chart">
             <EChart option={option} height={320} morph label={`${index.label}: last 60 values and the ${h}-step forecast`} />
@@ -59,12 +68,17 @@ export function PlannerView({ snapshot, results, initial = DEFAULT_SCENARIO }) {
             <p className="pl-note">{index.history_note}</p>
           </div>
           <ModelCards forecasts={forecasts} results={results} code={code} h={h} unit={index.unit} />
-          <CostImpact rows={rows} cargoMt={sc.cargo_quantity_mt} rate={sc.reference_rate_usd_per_mt} />
-          <HoloCard variant="info" title="What this suggests" className="pl-read">
-            <span data-testid="plain-read">{read.text}</span>
+          <VoyageCard origin={sc.origin} destination={sc.destination} horizon={h} onUseClosest={(v) => setSc({ ...sc, horizon_steps: v })} />
+          <CostImpact rows={rows} cargoMt={sc.cargo_quantity_mt} rate={sc.reference_rate_usd_per_mt} summary={summary} />
+          <HoloCard variant="info" raw title="What this suggests" className="pl-read">
+            <ul className="pl-reads" data-testid="plain-read">
+              {reads.lines.map((l) => <li key={l.key}>{l.text}</li>)}
+              {reads.disagree && <li className="is-warn">Models disagree by {reads.spread.toFixed(1)} percentage points on the expected move; treat the range, not a single number.</li>}
+            </ul>
+            <p className="pl-note">Treat this as a scenario, not a prediction.</p>
           </HoloCard>
-          <HoloCard variant="note" title="Scenario adjustments (your assumption)" className="pl-adj">
-            Set by you, kept apart from the model forecast and never blended into it.
+          <HoloCard variant="note" raw title="Scenario adjustments (your assumption)" className="pl-adj">
+            <p className="pl-lede">Set by you, kept apart from the model forecast and never blended into it.</p>
             <ul className="pl-adj-list">
               {adj.map((a) => (
                 <li key={a.key}>{a.label}: multiplier {a.multiplier.toFixed(2)}×, about {a.amount >= 0 ? '+' : ''}{money(a.amount)} on the reference cost</li>

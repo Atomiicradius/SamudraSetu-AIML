@@ -9,7 +9,7 @@ const canTilt = () => typeof window !== 'undefined' && typeof window.matchMedia 
 // Dark glass card with a gradient border, a spotlight that follows the cursor
 // and a slight 3D tilt (off on touch screens and under reduced motion).
 // variant: info (icon, title, short text) | stat (big value + label) | warning | note
-export default function HoloCard({ variant = 'info', title, lead, value, label, step, as: Tag = 'div', className = '', children, ...rest }) {
+export default function HoloCard({ variant = 'info', title, lead, value, label, step, raw = false, as: Tag = 'div', className = '', children, ...rest }) {
   const ref = useRef(null);
   const tilt = useRef(false);
   useEffect(() => { tilt.current = canTilt(); }, []);
@@ -46,7 +46,7 @@ export default function HoloCard({ variant = 'info', title, lead, value, label, 
             <span className="holo-icon" aria-hidden="true">{step != null ? step : ICONS[variant]}</span>
             {title && <h3 className="holo-title">{title}</h3>}
           </div>
-          <p className="holo-text">{lead && <strong>{lead} </strong>}{children}</p>
+          {raw ? <div className="holo-text">{children}</div> : <p className="holo-text">{lead && <strong>{lead} </strong>}{children}</p>}
         </>
       )}
     </Tag>

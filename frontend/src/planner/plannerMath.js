@@ -1,5 +1,5 @@
 import { FAMILIES, formatCi } from '../data/loadResults.js';
-import { INDEX_BY_CLASS, PROXY_INDEX, SCENARIO_ADJUSTMENTS } from '../data/scenarioOptions.js';
+import { COORDS, HORIZON_STEPS, INDEX_BY_CLASS, PROXY_INDEX, SCENARIO_ADJUSTMENTS } from '../data/scenarioOptions.js';
 
 export const MODELS = [
   { key: 'persistence', label: 'Persistence', resultId: 'persistence', color: FAMILIES.persistence.color },
@@ -79,11 +79,51 @@ export function directionOf(pct) {
   return pct > 0 ? 'up' : 'down';
 }
 
-export function plainRead(forecast, row) {
-  const dir = directionOf(forecast.pct);
-  const status = edgeStatus(row, forecast.key);
-  const edge = status === 'baseline'
-    ? 'Persistence is the baseline the others are measured against'
-    : `At this horizon the model\u2019s edge over persistence is ${status}`;
-  return { direction: dir, status, text: `Direction: ${dir}. ${edge}, so treat this as a scenario, not a prediction.` };
+// One line per model: direction, size, and the tested edge over persistence at this horizon.
+export function modelReads(forecasts, results, code, h) {
+  const lines = forecasts.map((f) => {
+    const row = testedRow(results, code, f.key, h);
+    const dir = directionOf(f.pct);
+    const move = dir === 'flat' ? 'flat' : `${dir} ${Math.abs(f.pct).toFixed(1)}%`;
+    if (f.key === 'persistence') return { key: f.key, text: `Persistence: ${move}; the baseline every other model is measured against.` };
+    const status = edgeStatus(row, f.key);
+    const detail = row?.ratio != null ? `${row.ratio.toFixed(2)}\u00d7${row.ci ? ` ${formatCi(row)}` : ''}, ` : '';
+    const verdict = status === 'significant' ? 'significant at this horizon'
+      : status === 'not significant' ? 'not significant' : 'not tested';
+    return { key: f.key, status, text: `${f.label}: ${move}; ${status === 'not tested' ? 'edge over persistence not tested' : `edge over persistence ${detail}${verdict}`}` };
+  });
+  const moves = forecasts.map((f) => f.pct);
+  const spread = Math.max(...moves) - Math.min(...moves);
+  return { lines, spread, disagree: spread > 5 };
+}
+
+// ---- voyage (calculated from distance, not forecast) ----
+export const VOYAGE = { speedKnots: 13, businessDaysPerWeek: 5 };
+
+export function haversineNm([lat1, lng1], [lat2, lng2]) {
+  const R = 3440.065; // earth radius in nautical miles
+  const rad = (d) => d * Math.PI / 180;
+  const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+export function voyage(origin, destination, speed = VOYAGE.speedKnots) {
+  const nm = haversineNm(COORDS[origin], COORDS[destination]);
+  const days = nm / (speed * 24);
+  const steps = days * VOYAGE.businessDaysPerWeek / 7;
+  const closest = HORIZON_STEPS.reduce((best, h) => (Math.abs(h - steps) < Math.abs(best - steps) ? h : best), HORIZON_STEPS[0]);
+  return { nm, days, steps, closest, speed };
+}
+
+// ---- data freshness ----
+export const STALE_DAYS = 30;
+export function staleInfo(index, today = new Date()) {
+  const ageDays = Math.floor((today - new Date(`${index.as_of}T00:00:00Z`)) / 86400000);
+  return { stale: ageDays > STALE_DAYS, ageDays };
+}
+
+// Model, scenario and total for one model's mid estimate.
+export function totals(modelMid, adjustments) {
+  const adj = adjustments.reduce((s, a) => s + a.amount, 0);
+  return { model: modelMid, scenario: adj, total: modelMid + adj };
 }

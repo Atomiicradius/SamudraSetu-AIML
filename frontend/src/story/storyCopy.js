@@ -16,6 +16,12 @@ export function chapterCopy(results, facts) {
   const bciTfm7 = rowAt(bci, 7, 'timesfm');
   const bciLstmWins = significantWins(bci).filter((w) => w.row.id === 'lstm_wf');
   const t60 = rowAt(bdi, 60, 'timesfm');
+  const extras = ['bpi', 'bhsi'].map((id) => {
+    const d = results.datasets[id];
+    return { d, tfm7: rowAt(d, 7, 'timesfm'), wins: significantWins(d) };
+  });
+  const extraWins = extras.reduce((s, e) => s + e.wins.length, 0);
+  const extraText = `BPI and BHSI were added as further checks. At 7 steps TimesFM is ${extras.map((e) => `${formatRatio(e.tfm7.ratio, 2)} on ${e.d.shortLabel} (interval ${formatCi(e.tfm7)})`).join(' and ')}; ${extraWins === 0 ? 'no model is significantly better than persistence at any horizon on either index' : `${extraWins} model and horizon cells have an interval entirely below 1.00 (${extras.flatMap((e) => e.wins.map((w) => `${e.d.shortLabel} ${w.row.label} at ${w.horizon} steps`)).join(', ')})`}.`;
   const n = countIntervalComparisons(results.datasets);
 
   return [
@@ -53,6 +59,7 @@ export function chapterCopy(results, facts) {
       caption: 'BDI and BCI side by side: drag the horizon to compare',
       paras: [
         `The Baltic Capesize Index points the same way. TimesFM is ${formatRatio(bciTfm7.ratio, 2)} at 7 steps, interval ${formatCi(bciTfm7)}, and the LSTM ${bciLstmWins.length === 0 ? 'is never significantly better' : 'has a significant gain'}.`,
+        extraText,
         'Drag the horizon marker: the same step is highlighted on both indices.',
       ],
     },

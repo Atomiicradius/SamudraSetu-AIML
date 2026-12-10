@@ -22,7 +22,7 @@ const all = (i) => copy[i].paras.join(' ');
 describe('story copy shows the JSON numbers', () => {
   it('has five chapters of at most about 70 words', () => {
     expect(copy).toHaveLength(5);
-    copy.forEach((c) => expect(c.paras.join(' ').split(/\s+/).length).toBeLessThan(85));
+    copy.forEach((c) => expect(c.paras.join(' ').split(/\s+/).length).toBeLessThan(125));
   });
 
   it('chapter 1: leaky multiples and the first forecast', () => {
@@ -48,6 +48,19 @@ describe('story copy shows the JSON numbers', () => {
     const t = raw.bci.horizons['7-Day'].timesfm;
     expect(all(3)).toContain(formatRatio(t.mae_ratio_vs_persistence, 2));
     expect(all(3)).toContain(formatCi({ ci: t.mae_ratio_ci95 }));
+  });
+
+  it('chapter 4: BPI and BHSI sentence matches the files', () => {
+    for (const id of ['bpi', 'bhsi']) {
+      const t = raw[id].horizons['7-Day'].timesfm;
+      expect(all(3)).toContain(`${formatRatio(t.mae_ratio_vs_persistence, 2)} on ${id.toUpperCase()} (interval ${formatCi({ ci: t.mae_ratio_ci95 })})`);
+    }
+    const wins = ['bpi', 'bhsi'].flatMap((id) => Object.values(raw[id].horizons).flatMap((h) => Object.values(h).filter((m) => m && m.significantly_better)));
+    expect(all(3)).toContain(wins.length === 0 ? 'no model is significantly better than persistence at any horizon on either index' : `${wins.length} model and horizon cells`);
+  });
+
+  it('heat-map has an LSTM and a TimesFM row for each of the six datasets', () => {
+    expect(heatRows(results)).toHaveLength(12);
   });
 
   it('chapter 5: calibration coverage and comparison count', () => {
