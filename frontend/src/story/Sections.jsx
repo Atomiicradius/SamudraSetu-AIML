@@ -62,7 +62,7 @@ export function LiveForecast() {
             <div className="st-panel">
               <WithFallback height={380}><ConeChart snapshot={snapshot} /></WithFallback>
             </div>
-            <p className="st-note">{snapshot.note}</p>
+            <p className="st-note">{snapshot.note} {snapshot.history_note}</p>
           </>
         )}
         {missing && <p className="st-body" role="status">The live forecast snapshot has not been generated yet. Run backend/training/make_live_forecast.py.</p>}

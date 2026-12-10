@@ -9,7 +9,7 @@ data/real/README_DATA.md) and the chosen LSTM settings stored in
 data/model/bdi_eval_results.json, then writes
 frontend/public/live_forecast_bdi.json with
 
-* the last 250 real BDI points,
+* the last 60 real BDI points (a short display window, not the series),
 * a 60-step zero-shot TimesFM median with P10 and P90 (raw band, not calibrated),
 * the LSTM forecast at 7, 14, 30 and 60 steps (the LSTM only has those four
   outputs, so it is not a full path),
@@ -35,7 +35,7 @@ import evaluate_course as ec  # noqa: E402
 import train_lstm_v2 as v2  # noqa: E402
 
 OUT = v2.PROJECT_ROOT / "frontend" / "public" / "live_forecast_bdi.json"
-HISTORY = 250
+HISTORY = 60  # display window only; the full series is not redistributed
 STEPS = 60
 
 
@@ -78,6 +78,7 @@ def main() -> None:
         "dataset": "bdi", "target_label": "Baltic Dry Index", "unit": "points",
         "as_of": str(last.date()), "generated_by": "backend/training/make_live_forecast.py",
         "note": "Precomputed snapshot. Steps are business-day rows; future dates are plain weekdays. The band is TimesFM's raw P10 to P90.",
+        "history_note": "History is a short display window (the last 60 rows), not the full series.",
         "history": [{"date": str(pd.Timestamp(d).date()), "value": float(v)} for d, v in zip(dates[-HISTORY:], rate[-HISTORY:])],
         "timesfm": {
             "model": "TimesFM 2.5 (zero-shot)", "context_rows": ec.TIMESFM_CONTEXT,

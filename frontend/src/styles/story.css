@@ -86,7 +86,7 @@ body.story-body { background: #070B14; margin: 0; }
   .st-menu-btn { display: block; }
 }
 
-.st-section { min-height: 60vh; padding: clamp(48px, 8vw, 96px) clamp(16px, 6vw, 80px); border-bottom: 1px solid var(--line); }
+.st-section { min-height: 0; padding: clamp(48px, 8vw, 96px) clamp(16px, 6vw, 80px); border-bottom: 1px solid var(--line); }
 .st-section h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); }
 
 .st-footer {
@@ -106,7 +106,7 @@ body.story-body { background: #070B14; margin: 0; }
 .st-kicker { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--timesfm); margin: 0 0 10px; font-weight: 600; }
 .story-root h1 { font-size: clamp(2rem, 5vw, 3.8rem); line-height: 1.05; letter-spacing: -0.02em; max-width: 18ch; }
 .story-root h2 { font-size: clamp(1.5rem, 3vw, 2.3rem); line-height: 1.15; letter-spacing: -0.01em; max-width: 28ch; margin-bottom: 22px; }
-.st-h3 { font-size: 1.05rem; margin: 18px 0 8px; }
+.st-h3 { font-size: 1.05rem; margin: 32px 0 8px; }
 .st-lede { font-size: clamp(1rem, 1.6vw, 1.2rem); line-height: 1.6; color: var(--muted); max-width: 62ch; }
 .st-body { line-height: 1.65; color: #C7D2E3; margin: 0 0 14px; max-width: 62ch; }
 .st-body strong { color: var(--ink); }
