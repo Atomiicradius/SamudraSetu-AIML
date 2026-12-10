@@ -57,6 +57,13 @@ Benchmark numbers that came with the original bundle are not included: they were
 
 ---
 
+### 1.6 `raw/bdi_daily_2006_2026.csv` — Baltic Dry Index (not committed)
+- **What it is:** Baltic Dry Index daily history, taken from Investing.com "Baltic Dry Index historical data". Columns `date`, `bdi_points`.
+- **Unit:** index points. It is an assessed index, not a traded price, and not USD/MT or USD/share.
+- **Coverage:** 5,218 weekday rows, `2006-01-03` to `2026-12-08`. About 243 weekdays in that range have no row (mostly holidays). Rows are used as given, one row is one step, and any gap would be forward-filled only, never backfilled.
+- **Not in the repo:** the source terms may not allow redistribution, so this file is listed in `.gitignore`. Anyone cloning the repo must download it again from Investing.com and save it at `data/real/raw/bdi_daily_2006_2026.csv`. `backend/training/evaluate_bdi.py` stops with a message if the file is missing.
+- **Use:** target only (univariate); not merged with the BDRY or macro columns.
+
 ---
 
 ## 2. What is present vs. what is still missing

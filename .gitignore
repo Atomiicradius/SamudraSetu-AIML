@@ -19,3 +19,6 @@ __pycache__/
 .env
 .pytest_cache/
 frontend/dist/
+
+# Baltic Dry Index source file (not redistributable; download it yourself)
+data/real/raw/bdi_daily_2006_2026.csv

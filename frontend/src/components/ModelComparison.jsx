@@ -23,6 +23,9 @@ const DATASETS = [
     url: `${import.meta.env.BASE_URL}course_eval_results.json`,
     unit: '$/t',
     axisPrefix: '$',
+    tooltipUnit: '/t',
+    digits: 3,
+    widthDigits: 2,
     errorLabel: 'USD per tonne',
     notice: 'Freight series is simulated (random-walk proxy). A model is useful only if it beats persistence.',
   },
@@ -32,9 +35,25 @@ const DATASETS = [
     url: `${import.meta.env.BASE_URL}real_eval_results.json`,
     unit: '$/share',
     axisPrefix: '$',
+    tooltipUnit: '/share',
+    digits: 3,
+    widthDigits: 2,
     errorLabel: 'USD per share',
     notice: 'Real daily prices of the BDRY dry-bulk freight ETF, used as a stand-in for freight. '
       + 'The unit is USD/share, not a route quote in USD/MT.',
+  },
+  {
+    id: 'bdi',
+    label: 'Real index (Baltic Dry Index)',
+    url: `${import.meta.env.BASE_URL}bdi_eval_results.json`,
+    unit: 'points',
+    axisPrefix: '',
+    tooltipUnit: 'points',
+    digits: 1,
+    widthDigits: 0,
+    errorLabel: 'index points',
+    notice: 'Real daily Baltic Dry Index, in index points. It is an assessed index, '
+      + 'not a traded price or a route rate, and not in USD/MT or USD/share.',
   },
 ];
 const HORIZONS = [7, 14, 30, 60];
@@ -46,6 +65,7 @@ const MODELS = [
   { key: 'lstm (old)', label: 'Original LSTM', color: 'var(--state-warn)' },
   { key: 'lstm_v2', label: 'LSTM v2 (leakage-safe)', color: 'var(--navy-slate)' },
   { key: 'lstm_v3', label: 'LSTM v3 (tuned on validation)', color: 'var(--navy-light, #7a8fb5)' },
+  { key: 'lstm_wf', label: 'LSTM (walk-forward tuned)', color: 'var(--navy-light, #7a8fb5)' },
   { key: 'timesfm', label: 'TimesFM (zero-shot)', color: 'var(--teal-primary)' },
   { key: 'persistence+drift', label: 'Persistence + drift', color: 'var(--text-muted)' },
 ];
@@ -107,6 +127,9 @@ export default function ModelComparison() {
         coverageCal: metrics.p10_p90_coverage_calibrated_pct,
         width: metrics.p10_p90_band_width,
         widthCal: metrics.p10_p90_band_width_calibrated,
+        ci: metrics.mae_ratio_ci95,
+        ratio: metrics.mae_ratio_vs_persistence,
+        sigBetter: Boolean(metrics.significantly_better),
         multiple: isNum(baselineMae) && baselineMae > 0 ? metrics.mae / baselineMae : null,
         isBaseline: model.key === 'persistence',
       };
@@ -114,6 +137,7 @@ export default function ModelComparison() {
   }, [data, horizon]);
 
   const baselineMae = rows.find((row) => row.isBaseline)?.mae;
+  const hasCi = rows.some((row) => Array.isArray(row.ci));
   const hasOldLstm = rows.some((row) => row.key === 'lstm (old)');
 
   // Chart-only filter: the table below always lists every model.
@@ -220,7 +244,7 @@ export default function ModelComparison() {
                       tickFormatter={(value) => `${dataset.axisPrefix}${value}`}
                     />
                     <Tooltip
-                      formatter={(value) => [`$${Number(value).toFixed(3)} ${dataset.unit.slice(1)}`, 'MAE']}
+                      formatter={(value) => [`${dataset.axisPrefix}${Number(value).toFixed(dataset.digits)} ${dataset.tooltipUnit}`, 'MAE']}
                       cursor={{ fill: 'var(--bg-subtle)' }}
                     />
                     {isNum(baselineMae) && (
@@ -250,6 +274,7 @@ export default function ModelComparison() {
                       <th scope="col">MAPE (%)</th>
                       <th scope="col">Direction (%)</th>
                       <th scope="col">Error vs persistence</th>
+                      {hasCi && <th scope="col">MAE ratio vs persistence, 95% interval</th>}
                       <th scope="col">P10-P90 coverage (%)</th>
                       <th scope="col">Calibrated coverage (%)</th>
                       <th scope="col">Band width ({dataset.unit}), raw / calibrated</th>
@@ -262,18 +287,25 @@ export default function ModelComparison() {
                           <span className="cmp-swatch" style={{ background: row.color }} aria-hidden="true" />
                           {row.label}
                         </th>
-                        <td>{fmt(row.mae, 3)}</td>
-                        <td>{fmt(row.rmse, 3)}</td>
+                        <td>{fmt(row.mae, dataset.digits)}</td>
+                        <td>{fmt(row.rmse, dataset.digits)}</td>
                         <td>{fmt(row.mape, 2)}</td>
                         <td>{fmt(row.direction, 1, 'n/a')}</td>
                         <td className={isNum(row.multiple) && row.multiple < 1 ? 'cmp-better' : undefined}>
                           {isNum(row.multiple) ? `${row.multiple.toFixed(2)}×` : '-'}
                         </td>
+                        {hasCi && (
+                          <td className={row.sigBetter ? 'cmp-better' : undefined}>
+                            {Array.isArray(row.ci)
+                              ? `${row.ratio.toFixed(2)} [${row.ci[0].toFixed(2)}, ${row.ci[1].toFixed(2)}]${row.sigBetter ? ' better' : ''}`
+                              : '-'}
+                          </td>
+                        )}
                         <td>{fmt(row.coverage, 1)}</td>
                         <td>{fmt(row.coverageCal, 1)}</td>
                         <td>
                           {isNum(row.width)
-                            ? `${row.width.toFixed(2)} / ${fmt(row.widthCal, 2)}`
+                            ? `${row.width.toFixed(dataset.widthDigits)} / ${fmt(row.widthCal, dataset.widthDigits)}`
                             : '-'}
                         </td>
                       </tr>
@@ -285,6 +317,12 @@ export default function ModelComparison() {
                 Differences of a few percent are not statistically significant: test windows overlap,
                 and there is a single test period.
               </p>
+              {hasCi && (
+                <p className="cmp-footnote">
+                  The interval is a paired moving-block bootstrap (blocks of 20, 2,000 resamples) of the model&apos;s
+                  MAE divided by persistence MAE. A model counts as better only if the whole interval is below 1.00.
+                </p>
+              )}
               <p className="cmp-footnote">
                 Calibrated range: TimesFM&apos;s P10-P90 band rescaled per horizon (split conformal, 80% target),
                 fitted on pre-test windows only and applied once to the test windows.
