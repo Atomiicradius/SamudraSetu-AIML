@@ -335,18 +335,18 @@ export default function App() {
 
             <div className="hero-metrics-pill-cluster" data-hero-reveal>
               <div className="metric-pill-item">
-                <strong>4 Committed ML Artifacts</strong>
-                <span>PyTorch LSTM &amp; XGBoost</span>
+                <strong>Simulated route series</strong>
+                <span>Labelled as synthetic</span>
               </div>
               <div className="metric-pill-divider" />
               <div className="metric-pill-item">
-                <strong>7 Indian Coal Ports</strong>
-                <span>Physical Limits Audited</span>
+                <strong>Real index and market series</strong>
+                <span>See Model comparison</span>
               </div>
               <div className="metric-pill-divider" />
               <div className="metric-pill-item">
-                <strong>5-Stage Decision Pipeline</strong>
-                <span>Deterministic &amp; Transparent</span>
+                <strong>Rule-based decision</strong>
+                <span>Inputs and reasons shown</span>
               </div>
             </div>
           </div>

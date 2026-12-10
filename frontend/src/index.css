@@ -2940,3 +2940,9 @@ a {
   color: var(--text-muted);
   line-height: 1.45;
 }
+
+/* Mobile overflow guard: grid children may shrink, wide tables scroll inside their own wrapper */
+.feasibility-card-panel { min-width: 0; }
+@media (max-width: 900px) {
+  .feasibility-equal-grid { grid-template-columns: minmax(0, 1fr); }
+}
