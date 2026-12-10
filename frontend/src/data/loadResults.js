@@ -145,6 +145,8 @@ export function normaliseDataset(id, raw) {
     hasCi: Object.values(horizons).some((h) => Object.values(h.models).some((m) => m.ci)),
     macro,
     protocol: {
+      trainFrac: num(raw.split?.train_frac),
+      valFrac: num(raw.split?.val_frac),
       purgeRows: num(raw.split?.purge_rows) ?? num(raw.timesfm_calibration?.purge_rows),
       bootstrapBlock: num(raw.bootstrap?.block_length),
       bootstrapResamples: num(raw.bootstrap?.resamples),
