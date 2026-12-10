@@ -1,0 +1,25 @@
+{
+  "_about": "Facts used by the story page that are not in the evaluation JSON files. Each block names where it came from.",
+  "first_model": {
+    "source": "Output of the backend pipeline for the default scenario (Australia to Paradip, Capesize), data cutoff 2026-09-11, when the page showed the first LSTM's forecast.",
+    "unit": "USD/MT",
+    "horizon_steps": 7,
+    "current_rate": 17.38,
+    "p50_forecast": 21.59,
+    "pct_change": 24.23,
+    "decision": "Charter now",
+    "leaks": [
+      "the scaler was fitted on the whole series, including the test period",
+      "missing values were back-filled from later rows",
+      "the test set was used to decide when to stop training"
+    ]
+  },
+  "diagnosis_bdry": {
+    "source": "Printed by backend/training/evaluate_real_v3.py, step 1, for LSTM v2 on the BDRY series. Bias share is squared bias divided by mean squared error on the test windows.",
+    "bias_share_of_test_mse": { "7": 0.57, "14": 0.62, "30": 0.54, "60": 0.6 },
+    "mean_log_return_30_steps": {
+      "validation": { "actual": -0.2397, "predicted": -0.1922 },
+      "test": { "actual": 0.0602, "predicted": -0.1853 }
+    }
+  }
+}

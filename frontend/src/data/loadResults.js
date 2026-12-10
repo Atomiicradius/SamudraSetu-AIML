@@ -144,6 +144,9 @@ export function normaliseDataset(id, raw) {
     testOrigins: raw.test_origins ? { first: raw.test_origins.first, last: raw.test_origins.last } : null,
     hasCi: Object.values(horizons).some((h) => Object.values(h.models).some((m) => m.ci)),
     macro,
+    lstmV3: raw.lstm_v3
+      ? { loss: raw.lstm_v3.loss, inputs: raw.lstm_v3.inputs, shrinkage: raw.lstm_v3.shrinkage_per_horizon }
+      : null,
     horizons,
   };
 }
@@ -174,3 +177,41 @@ export function loadResults(baseUrl = import.meta.env?.BASE_URL ?? '/') {
 }
 
 export const DATASET_FILES = Object.fromEntries(DATASET_ORDER.map((id) => [id, DATASET_META[id].file]));
+
+// ---- display helpers (formatting only; never change a value) ----
+
+// "0.97x" style ratio.
+export const formatRatio = (ratio, digits = 2) => (isNum(ratio) ? `${ratio.toFixed(digits)}\u00d7` : '-');
+
+// Interval text. Uses three decimals when the upper bound is marked as below
+// 1.0 but would otherwise print as 1.00, so the tick never looks wrong.
+export function formatCi(row) {
+  if (!row?.ci) return '';
+  const upperRoundsToOne = row.ci[1] < 1 && row.ci[1].toFixed(2) === '1.00';
+  const d = upperRoundsToOne ? 3 : 2;
+  return `[${row.ci[0].toFixed(d)}, ${row.ci[1].toFixed(d)}]`;
+}
+
+// All model rows that were compared with persistence using a bootstrap interval.
+export function significantWins(dataset) {
+  const wins = [];
+  for (const h of HORIZONS) {
+    for (const row of Object.values(dataset.horizons[h]?.models ?? {})) {
+      if (row.significantlyBetter) wins.push({ horizon: h, row });
+    }
+  }
+  return wins;
+}
+
+// Number of (model, horizon) comparisons with persistence that carry an interval.
+export function countIntervalComparisons(datasets) {
+  let n = 0;
+  for (const d of Object.values(datasets)) {
+    for (const h of HORIZONS) {
+      for (const row of Object.values(d.horizons[h]?.models ?? {})) {
+        if (row.ci) n += 1;
+      }
+    }
+  }
+  return n;
+}
