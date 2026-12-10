@@ -11,6 +11,7 @@ const Story = lazy(() => import('./pages/Story.jsx'))
 const ExplorerPage = lazy(() => import('./pages/ExplorerPage.jsx'))
 const ForecastPage = lazy(() => import('./pages/ForecastPage.jsx'))
 const MethodPage = lazy(() => import('./pages/MethodPage.jsx'))
+const PlannerPage = lazy(() => import('./pages/PlannerPage.jsx'))
 const LegacyApp = lazy(() => import('./LegacyApp.jsx'))
 
 createRoot(document.getElementById('root')).render(
@@ -22,6 +23,7 @@ createRoot(document.getElementById('root')).render(
           <Route path="/story" element={<Story />} />
           <Route path="/explorer" element={<ExplorerPage />} />
           <Route path="/forecast" element={<ForecastPage />} />
+          <Route path="/planner" element={<PlannerPage />} />
           <Route path="/method" element={<MethodPage />} />
           <Route path="*" element={<Home />} />
         </Route>

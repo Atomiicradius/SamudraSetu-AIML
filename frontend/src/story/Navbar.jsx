@@ -9,6 +9,7 @@ export const NAV_LINKS = [
   { to: '/story', label: 'Story' },
   { to: '/explorer', label: 'Explorer' },
   { to: '/forecast', label: 'Forecast' },
+  { to: '/planner', label: 'Planner' },
   { to: '/method', label: 'Method' },
 ];
 
