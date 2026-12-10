@@ -55,6 +55,12 @@
         "mape_pct": 5.32623290048561,
         "directional_accuracy_pct": 45.674740484429066,
         "p10_p90_coverage_pct": 74.82758620689656
+      },
+      "lstm_v3": {
+        "mae": 0.5721494447619678,
+        "rmse": 0.7320689925027922,
+        "mape_pct": 5.191632722528978,
+        "directional_accuracy_pct": 48.44290657439446
       }
     },
     "14-Day": {
@@ -82,6 +88,12 @@
         "mape_pct": 8.113579863686194,
         "directional_accuracy_pct": 39.792387543252595,
         "p10_p90_coverage_pct": 73.10344827586206
+      },
+      "lstm_v3": {
+        "mae": 1.0231646100367748,
+        "rmse": 1.2930280005211348,
+        "mape_pct": 9.005388727016204,
+        "directional_accuracy_pct": 47.40484429065744
       }
     },
     "30-Day": {
@@ -109,6 +121,12 @@
         "mape_pct": 11.843939728370481,
         "directional_accuracy_pct": 49.6551724137931,
         "p10_p90_coverage_pct": 69.6551724137931
+      },
+      "lstm_v3": {
+        "mae": 1.9758373938091958,
+        "rmse": 2.404210715047435,
+        "mape_pct": 17.114499726420316,
+        "directional_accuracy_pct": 41.03448275862069
       }
     },
     "60-Day": {
@@ -136,7 +154,31 @@
         "mape_pct": 14.627679865225907,
         "directional_accuracy_pct": 50.3448275862069,
         "p10_p90_coverage_pct": 79.65517241379311
+      },
+      "lstm_v3": {
+        "mae": 2.625045037622194,
+        "rmse": 2.898357101063183,
+        "mape_pct": 22.88729245205116,
+        "directional_accuracy_pct": 43.44827586206896
       }
     }
+  },
+  "lstm_v3": {
+    "variant": "raw+l1",
+    "loss": "l1",
+    "inputs": "raw",
+    "rolling_window_windows": null,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "shrinkage_per_horizon": {
+      "7-Day": 0.9,
+      "14-Day": 0.9,
+      "30-Day": 1.0,
+      "60-Day": 1.0
+    },
+    "selected_on": "validation only"
   }
 }

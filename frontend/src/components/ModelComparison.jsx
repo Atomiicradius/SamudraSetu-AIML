@@ -45,6 +45,7 @@ const MODELS = [
   { key: 'holt', label: 'Holt', color: 'var(--border-strong)' },
   { key: 'lstm (old)', label: 'Original LSTM', color: 'var(--state-warn)' },
   { key: 'lstm_v2', label: 'LSTM v2 (leakage-safe)', color: 'var(--navy-slate)' },
+  { key: 'lstm_v3', label: 'LSTM v3 (tuned on validation)', color: 'var(--navy-light, #7a8fb5)' },
   { key: 'timesfm', label: 'TimesFM (zero-shot)', color: 'var(--teal-primary)' },
   { key: 'persistence+drift', label: 'Persistence + drift', color: 'var(--text-muted)' },
 ];
