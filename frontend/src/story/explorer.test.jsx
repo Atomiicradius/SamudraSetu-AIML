@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DATASET_FILES, DATASET_ORDER, normaliseAll } from '../data/loadResults.js';
 
 vi.mock('./LazyExtras.jsx', () => ({
-  MaeChart: () => null, ConeChart: () => null, WithFallback: ({ children }) => children,
+  ExplorerChart: () => null, ConeChart: () => null, WithFallback: ({ children }) => children,
 }));
 
 import Explorer from './Explorer.jsx';
@@ -46,5 +46,28 @@ describe('explorer', () => {
     const { container } = render(<><Method results={results} /><Limitations /></>);
     expect(container.textContent).toContain('2,000 resamples');
     expect(container.textContent).toContain('blocks of 20');
+  });
+});
+
+import { explorerModels, explorerOption } from './charts/explorerOption.js';
+
+describe('explorer chart option', () => {
+  it('plots each model ratio and interval from the file, and ticks only clear wins', () => {
+    const d = results.datasets.bdi;
+    const opt = explorerOption(d, 7);
+    const data = opt.series[0].data;
+    const models = explorerModels(d, 7);
+    expect(data).toHaveLength(models.length);
+    data.forEach((item, i) => {
+      expect(item.value[1]).toBe(models[i].ratio);
+      expect(item.value[5]).toBe(models[i].ci && models[i].significantlyBetter && models[i].ci[1] < 1 ? 1 : 0);
+    });
+    expect(opt.series[0].markLine.data[0].yAxis).toBe(1);
+  });
+
+  it('dims the other models when one is hovered', () => {
+    const opt = explorerOption(results.datasets.bdi, 7, 'timesfm');
+    const ops = opt.series[0].data.map((x) => x.value[4]);
+    expect(ops.filter((o) => o === 1)).toHaveLength(1);
   });
 });

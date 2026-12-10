@@ -234,3 +234,7 @@ body.story-body { background: #070B14; margin: 0; }
 }
 
 .sb-dash { color: var(--muted); opacity: 0.8; }
+
+.st-table tbody tr.is-hover th, .st-table tbody tr.is-hover td { background: rgba(198, 244, 50, 0.07); }
+.st-race { border-color: var(--timesfm); color: var(--timesfm); }
+.st-race.is-on { color: #07101f; }

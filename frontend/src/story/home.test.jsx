@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DATASET_FILES, DATASET_ORDER, normaliseAll } from '../data/loadResults.js';
 import { headlineStats } from './storyMath.js';
 
-vi.mock('./LazyChart.jsx', () => ({ LazyRatioChart: () => null, LazyCoverageChart: () => null }));
+vi.mock('./LazyChart.jsx', () => ({ LazyRatioChart: () => null }));
 vi.mock('./useStoryData.js', async () => {
   const { readFileSync: rf } = await import('node:fs');
   const { join: j } = await import('node:path');

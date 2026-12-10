@@ -1,11 +1,12 @@
 import { FAMILIES, HORIZONS, formatCi, formatRatio } from '../../data/loadResults.js';
-import EChart, { AXIS, GRID_LINE } from './EChart.jsx';
+import EChart from './EChart.jsx';
+import { AXIS, GRID_LINE, axisLine, splitLine, tooltipStyle } from './theme.js';
 
 // MAE as a multiple of persistence (log axis), one line per model, x = horizon.
 // models: [{ id, label, family, color? }] picks rows from dataset.horizons[h].models.
 // Points with an interval get a whisker; a tick is drawn only when the whole
 // interval is below 1.0.
-export default function RatioChart({ dataset, models, height = 340, label }) {
+export default function RatioChart({ dataset, models, height = 340, label, morph = false }) {
   const series = [];
   const values = [];
   for (const m of models) {
@@ -14,14 +15,14 @@ export default function RatioChart({ dataset, models, height = 340, label }) {
     const data = rows.map((r) => (r && r.ratio != null ? r.ratio : null));
     data.forEach((v) => v != null && values.push(v));
     series.push({
-      name: m.label, type: 'line', data, symbolSize: 8, lineStyle: { width: 3, color },
-      itemStyle: { color }, smooth: false, emphasis: { focus: 'series' }, animationDuration: 1400, animationEasing: 'cubicOut',
+      id: m.id, name: m.label, type: 'line', data, symbolSize: 9, lineStyle: { width: 3, color },
+      itemStyle: { color }, smooth: false, emphasis: { focus: 'series', lineStyle: { width: 5 }, scale: 1.4 }, blur: { lineStyle: { opacity: 0.15 }, itemStyle: { opacity: 0.15 } }, animationDuration: 1400, animationEasing: 'cubicOut',
     });
     const whiskers = rows.map((r, i) => (r?.ci ? [i, r.ci[0], r.ci[1]] : null)).filter(Boolean);
     whiskers.forEach((w) => values.push(w[1], w[2]));
     if (whiskers.length) {
       series.push({
-        name: `${m.label} 95% interval`, type: 'custom', data: whiskers, z: 1, silent: true, tooltip: { show: false },
+        id: `${m.id}:ci`, name: `${m.label} 95% interval`, type: 'custom', data: whiskers, z: 1, silent: true, tooltip: { show: false },
         renderItem: (params, api) => {
           const x = api.coord([api.value(0), api.value(1)]);
           const lo = api.coord([api.value(0), api.value(1)]);
@@ -45,7 +46,7 @@ export default function RatioChart({ dataset, models, height = 340, label }) {
     grid: { left: 52, right: 96, top: 36, bottom: 40 },
     legend: { top: 0, textStyle: { color: AXIS }, data: models.map((m) => m.label), icon: 'roundRect' },
     tooltip: {
-      trigger: 'axis', backgroundColor: '#0E1626', borderColor: GRID_LINE, textStyle: { color: '#E6EDF7' },
+      ...tooltipStyle, trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: GRID_LINE } },
       formatter: (params) => {
         const i = params[0].dataIndex;
         const h = HORIZONS[i];
@@ -56,10 +57,10 @@ export default function RatioChart({ dataset, models, height = 340, label }) {
         return [`<b>${h} steps</b>`, ...lines].join('<br/>');
       },
     },
-    xAxis: { type: 'category', data: HORIZONS.map((h) => `${h} steps`), axisLine: { lineStyle: { color: GRID_LINE } }, axisLabel: { color: AXIS } },
+    xAxis: { type: 'category', data: HORIZONS.map((h) => `${h} steps`), axisLine, axisLabel: { color: AXIS } },
     yAxis: {
       type: 'log', min: lo * 0.9, max: hi * 1.1, axisLabel: { color: AXIS, formatter: (v) => `${Number(v.toPrecision(2))}\u00d7` },
-      splitLine: { lineStyle: { color: GRID_LINE } },
+      splitLine,
     },
     series: [
       ...series,
@@ -72,5 +73,5 @@ export default function RatioChart({ dataset, models, height = 340, label }) {
       },
     ],
   };
-  return <EChart option={option} height={height} label={label} />;
+  return <EChart option={option} height={height} label={label} morph={morph} />;
 }

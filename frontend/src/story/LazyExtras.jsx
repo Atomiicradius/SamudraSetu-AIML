@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 
-export const MaeChart = lazy(() => import('./charts/MaeChart.jsx'));
+export const ExplorerChart = lazy(() => import('./charts/ExplorerChart.jsx'));
 export const ConeChart = lazy(() => import('./charts/ConeChart.jsx'));
 
 export function ChartFallback({ height = 300 }) {

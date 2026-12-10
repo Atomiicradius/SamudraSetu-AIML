@@ -18,8 +18,7 @@ export default function JourneyPanel({ results }) {
       <h2 id="journey-h">Every model, as a multiple of persistence</h2>
       <p className="st-body">
         Persistence means &ldquo;tomorrow equals today&rdquo; and sits at 1.00&times; (dashed). A line below it is a model
-        that made a smaller average error. Pick a dataset to see its models; the log axis keeps the first, leaky LSTM
-        readable next to the rest.
+        that made a smaller average error. Pick a dataset to see its models, hover a line to isolate one model, and click the legend to hide models; the log axis keeps the first, leaky LSTM readable next to the rest.
       </p>
       <div className="st-chips" role="group" aria-label="Dataset">
         {DATASET_ORDER.map((d) => (
@@ -29,7 +28,7 @@ export default function JourneyPanel({ results }) {
         ))}
       </div>
       <div className="st-panel">
-        <LazyRatioChart dataset={dataset} models={modelsFor(dataset)} height={360}
+        <LazyRatioChart morph dataset={dataset} models={modelsFor(dataset)} height={360}
           label={`MAE as a multiple of persistence for ${dataset.label}, by horizon`} />
       </div>
       <p className="st-note">{dataset.note}</p>

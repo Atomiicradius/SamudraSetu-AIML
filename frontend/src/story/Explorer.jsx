@@ -1,19 +1,34 @@
-import { useState } from 'react';
-import { DATASET_ORDER, FAMILIES, HORIZONS, formatCi, formatRatio } from '../data/loadResults.js';
-import { MaeChart, WithFallback } from './LazyExtras.jsx';
+import { useEffect, useState } from 'react';
+import { DATASET_ORDER, HORIZONS, formatCi, formatRatio } from '../data/loadResults.js';
+import { modelColor } from './charts/explorerOption.js';
+import { ExplorerChart, WithFallback } from './LazyExtras.jsx';
 import Reveal from './Reveal.jsx';
 
 const ORDER = ['persistence', 'drift', 'holt', 'lstm_leaky', 'lstm_v2', 'lstm_v3', 'lstm_wf', 'timesfm'];
-const SHADE = { lstm_v3: '#BAE6FD' }; // same family colour, lighter, for the second LSTM
 const fmt = (v, d) => (v == null ? '-' : v.toFixed(d));
 
 export default function Explorer({ results }) {
   const [id, setId] = useState('bdi');
   const [horizon, setHorizon] = useState(7);
+  const [hoverId, setHoverId] = useState(null);
+  const [racing, setRacing] = useState(false);
+
+  // Race mode: step through the four horizons, then stop on the last one.
+  useEffect(() => {
+    if (!racing) return undefined;
+    let i = HORIZONS.indexOf(horizon);
+    const timer = setInterval(() => {
+      i += 1;
+      if (i >= HORIZONS.length) { clearInterval(timer); setRacing(false); return; }
+      setHorizon(HORIZONS[i]);
+    }, 1700);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [racing]);
   const dataset = results.datasets[id];
   const models = dataset.horizons[horizon].models;
   const rows = ORDER.filter((m) => models[m]).map((m) => ({
-    ...models[m], color: SHADE[m] ?? FAMILIES[models[m].family].color,
+    ...models[m], color: modelColor(models[m]),
   }));
   const hasCi = dataset.hasCi;
 
@@ -36,17 +51,22 @@ export default function Explorer({ results }) {
           </div>
           <div className="st-chips" role="group" aria-label="Horizon in steps">
             {HORIZONS.map((h) => (
-              <button key={h} type="button" className={`st-chip${h === horizon ? ' is-on' : ''}`} aria-pressed={h === horizon} onClick={() => setHorizon(h)}>
+              <button key={h} type="button" className={`st-chip${h === horizon ? ' is-on' : ''}`} aria-pressed={h === horizon} onClick={() => { setRacing(false); setHorizon(h); }}>
                 {h} steps
               </button>
             ))}
+            <button type="button" className={`st-chip st-race${racing ? ' is-on' : ''}`} aria-pressed={racing}
+              onClick={() => { if (!racing) setHorizon(HORIZONS[0]); setRacing((r) => !r); }}>
+              {racing ? 'Stop' : '\u25b6 Race horizons'}
+            </button>
           </div>
         </div>
         <p className="st-callout" role="note">{dataset.note}</p>
 
         <div className="st-panel">
           <WithFallback height={300}>
-            <MaeChart rows={rows} unit={dataset.unit} digits={dataset.digits} label={`Mean absolute error by model, ${dataset.label}, ${horizon} steps`} />
+            <ExplorerChart dataset={dataset} horizon={horizon} hoverId={hoverId} onHover={setHoverId} height={340}
+              label={`Error as a multiple of persistence by model, ${dataset.label}, ${horizon} steps`} />
           </WithFallback>
         </div>
 
@@ -66,7 +86,8 @@ export default function Explorer({ results }) {
               {rows.map((r) => {
                 const better = Boolean(r.ci) && r.significantlyBetter && r.ci[1] < 1;
                 return (
-                  <tr key={r.id} className={r.id === 'persistence' ? 'is-baseline' : undefined}>
+                  <tr key={r.id} className={`${r.id === 'persistence' ? 'is-baseline' : ''}${hoverId === r.id ? ' is-hover' : ''}`}
+                    onMouseEnter={() => setHoverId(r.id === 'persistence' ? null : r.id)} onMouseLeave={() => setHoverId(null)}>
                     <th scope="row"><span className="st-swatch" style={{ background: r.color }} aria-hidden="true" />{r.label}</th>
                     <td>{fmt(r.mae, dataset.digits)}</td>
                     <td className={better ? 'is-better' : undefined}>
