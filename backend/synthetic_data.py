@@ -1,7 +1,7 @@
 """
 Synthetic placeholder data generator for the freight forecasting MVP.
 
-*** THIS IS NOT REAL SAIL / MARKET DATA. ***
+*** THIS IS NOT REAL MARKET DATA. ***
 Generates ~2 years of daily "freight rate" history for ANY (origin,
 destination, vessel_class, cargo_type) combination the procurement form can
 produce, built from a trend + annual seasonal wobble + weekly wobble + noise

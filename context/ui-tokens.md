@@ -2,7 +2,7 @@
 
 ## Design Direction
 
-This is an **instrument panel, not a dashboard in the marketing sense**. The user is a freight/procurement decision-maker who needs to read current state, forecast, uncertainty, feasibility, and risk quickly and unambiguously — the same posture as someone reading a ship's bridge console or a control-room panel, not someone browsing a product page. The design language is drawn from two real sources in the product's own domain: **maritime navigation instrumentation** (chart plotters, depth soundings, signal conventions) and **the precision/steel vocabulary of SAIL's own industry** (graphite, oxide, forge-amber). Neither is decorative — both map onto real functional needs of this product: charts that read like navigation plots (historical track, forecast heading, uncertainty as a charted band around it), and a restrained, high-precision numeric register appropriate to a steel/logistics enterprise tool.
+This is an **instrument panel, not a dashboard in the marketing sense**. The user is a freight/procurement decision-maker who needs to read current state, forecast, uncertainty, feasibility, and risk quickly and unambiguously — the same posture as someone reading a ship's bridge console or a control-room panel, not someone browsing a product page. The design language is drawn from two real sources in the product's own domain: **maritime navigation instrumentation** (chart plotters, depth soundings, signal conventions) and **the precision/steel vocabulary of the buyer's own industry** (graphite, oxide, forge-amber). Neither is decorative — both map onto real functional needs of this product: charts that read like navigation plots (historical track, forecast heading, uncertainty as a charted band around it), and a restrained, high-precision numeric register appropriate to a steel/logistics enterprise tool.
 
 Concretely, this means:
 - Low-chroma, cool-neutral UI chrome that recedes, so data is always the loudest thing on screen.
@@ -93,7 +93,7 @@ Each risk level pairs its color with a distinct icon (circle-check / triangle / 
 
 ### Freight rate movement — deliberately neutral
 
-Freight rate increases and decreases are **not** color-coded red/green. A rising rate is not intrinsically bad (SAIL may already be covered) nor is falling intrinsically good (it may mean a missed window) — coloring direction would encode a false judgment. Movement is shown with a neutral **direction glyph** (▲/▼) in `text-secondary`, plus the numeric change in `type-data` mono, with no status color applied.
+Freight rate increases and decreases are **not** color-coded red/green. A rising rate is not intrinsically bad (the buyer may already be covered) nor is falling intrinsically good (it may mean a missed window) — coloring direction would encode a false judgment. Movement is shown with a neutral **direction glyph** (▲/▼) in `text-secondary`, plus the numeric change in `type-data` mono, with no status color applied.
 
 Color for "good/bad" is reserved exclusively for **recommendation-outcome and backtest economics**, where the semantic is genuinely unambiguous relative to a stated baseline:
 - `outcome-favorable` → Success tokens (e.g., backtested estimated savings vs. baseline)

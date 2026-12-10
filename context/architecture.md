@@ -18,7 +18,7 @@
 | Deployment | Docker (docker-compose for local/demo) | Containerized frontend, API, worker, database, Redis |
 | Testing | pytest (backend/ML), Jest + React Testing Library (frontend) | Unit and integration tests across layers |
 
-The tech stack is intentionally scoped for a maintainable SIH implementation, not enterprise-scale infrastructure. Cloud deployment, managed data-provider integrations, and additional services are out of scope unless explicitly added later.
+The tech stack is intentionally scoped for a maintainable course-project implementation, not enterprise-scale infrastructure. Cloud deployment, managed data-provider integrations, and additional services are out of scope unless explicitly added later.
 
 ---
 
@@ -558,12 +558,12 @@ No cloud storage provider (S3, GCS, Azure Blob, etc.) is specified. If model art
 Authentication provider and method are **not yet decided** and must be treated as an explicit pending architectural decision, not invented.
 
 What is known from `project-overview.md`:
-- This is an internal enterprise decision-support tool for SAIL procurement/freight users, not a consumer-facing product.
+- This is an internal enterprise decision-support tool for procurement/freight users, not a consumer-facing product.
 - No multi-tenant, per-user data ownership model is required for domain/reference data (ports, vessels, freight/market observations).
 - `procurement_requirements.created_by` is currently a free-text field rather than a foreign key to a user table, because no user/auth system has been defined.
 
 Until a decision is made:
-- All API routes are treated as **internal/protected-by-deployment-environment** (e.g., accessible only within SAIL's network or via a reverse proxy with basic auth) rather than implementing application-level authentication.
+- All API routes are treated as **internal/protected-by-deployment-environment** (e.g., accessible only within the organisation's network or via a reverse proxy with basic auth) rather than implementing application-level authentication.
 - No specific auth provider (OAuth, SSO, JWT-based custom auth, etc.) should be implemented or assumed.
 - If/when authentication is introduced, it should be added as FastAPI middleware in `backend/api/` (e.g., a dependency in `deps.py`) without requiring changes to `domain/`, `forecasting/`, or `data_access/` layers.
 
@@ -629,7 +629,7 @@ frontend component (requirement form)
 **PostgreSQL / TimescaleDB**
 - Accessed exclusively through `backend/data_access/repositories/`.
 - `domain/`, `forecasting/`, `api/` never issue raw SQL or ORM queries directly — they call repository methods, which return domain-shaped data (not raw ORM rows) where practical.
-- TimescaleDB extension is used only if/when freight/market observation volume and query patterns justify it; PostgreSQL alone is sufficient for the SIH prototype scale.
+- TimescaleDB extension is used only if/when freight/market observation volume and query patterns justify it; PostgreSQL alone is sufficient for the prototype scale.
 
 **Redis / Celery**
 - Redis serves as the Celery broker and result backend, and optionally as a short-lived cache for expensive read-heavy queries (e.g., recently computed backtest summaries).

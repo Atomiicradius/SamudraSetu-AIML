@@ -1,7 +1,7 @@
 """
 Freight forecasting & vessel chartering decision support -- overnight MVP.
 
-SIH 2026, Problem Statement 26006. Single-page Streamlit prototype: every
+Course project. Single-page Streamlit prototype: every
 number on screen is computed live from a procurement requirement the user
 fills in (origin, destination, vessel class, cargo quantity) -- see
 README.md for exactly what's real computation vs simplified for time.
@@ -119,10 +119,10 @@ def cached_holdout_metrics(origin, destination, vessel_class, cargo_type, horizo
     return holdout_errors(series)
 
 
-st.set_page_config(page_title="SAIL Freight Forecasting & Chartering", layout="wide")
+st.set_page_config(page_title="Freight Forecasting & Chartering", layout="wide")
 
 st.title("SamudraSetu")
-st.caption("SIH 2026 - Problem Statement 26006 | Prototype MVP - all figures computed live from the requirement below")
+st.caption("Course project | Prototype MVP - all figures computed live from the requirement below")
 
 with st.sidebar:
     st.header("Procurement requirement")

@@ -1,0 +1,228 @@
+{
+  "dataset": "real_market_bdry",
+  "dataset_label": "Real market (BDRY ETF)",
+  "target": "bdry_etf_usd",
+  "target_label": "BDRY dry-bulk freight ETF (stand-in for freight, not a route quote)",
+  "target_unit": "USD/share",
+  "step_unit": "trading-day rows",
+  "n_rows": 2192,
+  "n_test_windows": 290,
+  "test_origins": {
+    "first": "2025-07-22",
+    "last": "2026-09-15"
+  },
+  "split": {
+    "train_frac": 0.7,
+    "val_frac": 0.1,
+    "purge_rows": 60,
+    "scaler_fit_on": "train rows only",
+    "fill": "forward-fill only"
+  },
+  "lstm_v2": {
+    "seed": 42,
+    "best_epoch": 14,
+    "best_val_loss": 0.0068492840576384745,
+    "input_columns": [
+      "bdry_etf_usd",
+      "usd_inr_exchange_rate",
+      "brent_crude_usd_per_bbl",
+      "coal_price_usd_per_mt"
+    ]
+  },
+  "horizons": {
+    "7-Day": {
+      "persistence": {
+        "mae": 0.5507999699691246,
+        "rmse": 0.7022357797129609,
+        "mape_pct": 4.983668722077629,
+        "directional_accuracy_pct": null
+      },
+      "holt": {
+        "mae": 0.5566708001473757,
+        "rmse": 0.7109268519706924,
+        "mape_pct": 5.04458429597449,
+        "directional_accuracy_pct": 45.674740484429066
+      },
+      "lstm_v2": {
+        "mae": 1.046842839135818,
+        "rmse": 1.3098702987290491,
+        "mape_pct": 9.11200181665959,
+        "directional_accuracy_pct": 48.09688581314879
+      },
+      "timesfm": {
+        "mae": 0.5852914991049931,
+        "rmse": 0.7392493600574336,
+        "mape_pct": 5.32623290048561,
+        "directional_accuracy_pct": 45.674740484429066,
+        "p10_p90_coverage_pct": 74.82758620689656,
+        "p10_p90_band_width": 1.7358972976947653,
+        "p10_p90_coverage_calibrated_pct": 73.79310344827587,
+        "p10_p90_band_width_calibrated": 1.6239056640909215,
+        "calibration_k": 0.9354848735852253
+      },
+      "lstm_v3": {
+        "mae": 0.5721494447619678,
+        "rmse": 0.7320689925027922,
+        "mape_pct": 5.191632722528978,
+        "directional_accuracy_pct": 48.44290657439446
+      }
+    },
+    "14-Day": {
+      "persistence": {
+        "mae": 0.8207930877290923,
+        "rmse": 1.0183056032607642,
+        "mape_pct": 7.264053410627171,
+        "directional_accuracy_pct": null
+      },
+      "holt": {
+        "mae": 0.8225565805479084,
+        "rmse": 1.0285914768482416,
+        "mape_pct": 7.288864595294357,
+        "directional_accuracy_pct": 48.78892733564014
+      },
+      "lstm_v2": {
+        "mae": 1.6792367768246046,
+        "rmse": 2.071866170739908,
+        "mape_pct": 14.379702422575292,
+        "directional_accuracy_pct": 44.982698961937714
+      },
+      "timesfm": {
+        "mae": 0.9068539257707267,
+        "rmse": 1.0983486888418492,
+        "mape_pct": 8.113579863686194,
+        "directional_accuracy_pct": 39.792387543252595,
+        "p10_p90_coverage_pct": 73.10344827586206,
+        "p10_p90_band_width": 2.4317261580763194,
+        "p10_p90_coverage_calibrated_pct": 73.10344827586206,
+        "p10_p90_band_width_calibrated": 2.447060370979286,
+        "calibration_k": 1.0063058962671592
+      },
+      "lstm_v3": {
+        "mae": 1.0231646100367748,
+        "rmse": 1.2930280005211348,
+        "mape_pct": 9.005388727016204,
+        "directional_accuracy_pct": 47.40484429065744
+      }
+    },
+    "30-Day": {
+      "persistence": {
+        "mae": 1.2654413552119814,
+        "rmse": 1.6246562069140622,
+        "mape_pct": 10.65058774809977,
+        "directional_accuracy_pct": null
+      },
+      "holt": {
+        "mae": 1.2995592507209675,
+        "rmse": 1.654036450020408,
+        "mape_pct": 11.015904029814772,
+        "directional_accuracy_pct": 42.758620689655174
+      },
+      "lstm_v2": {
+        "mae": 2.958636410941014,
+        "rmse": 3.4365116805865097,
+        "mape_pct": 24.999071532199192,
+        "directional_accuracy_pct": 37.58620689655172
+      },
+      "timesfm": {
+        "mae": 1.3775231756013016,
+        "rmse": 1.7189864726896382,
+        "mape_pct": 11.843939728370481,
+        "directional_accuracy_pct": 49.6551724137931,
+        "p10_p90_coverage_pct": 69.6551724137931,
+        "p10_p90_band_width": 3.5769474539263495,
+        "p10_p90_coverage_calibrated_pct": 72.41379310344827,
+        "p10_p90_band_width_calibrated": 3.9199050900842165,
+        "calibration_k": 1.0958799760341487
+      },
+      "lstm_v3": {
+        "mae": 1.9758373938091958,
+        "rmse": 2.404210715047435,
+        "mape_pct": 17.114499726420316,
+        "directional_accuracy_pct": 41.03448275862069
+      }
+    },
+    "60-Day": {
+      "persistence": {
+        "mae": 1.572255147736648,
+        "rmse": 1.8592407074959518,
+        "mape_pct": 12.991885820229882,
+        "directional_accuracy_pct": null
+      },
+      "holt": {
+        "mae": 1.5761633556167434,
+        "rmse": 1.867569620303458,
+        "mape_pct": 13.134139053691529,
+        "directional_accuracy_pct": 42.758620689655174
+      },
+      "lstm_v2": {
+        "mae": 5.0791918885577205,
+        "rmse": 5.451312552106214,
+        "mape_pct": 41.97875048411004,
+        "directional_accuracy_pct": 31.379310344827587
+      },
+      "timesfm": {
+        "mae": 1.7011797033507248,
+        "rmse": 1.9258007298630393,
+        "mape_pct": 14.627679865225907,
+        "directional_accuracy_pct": 50.3448275862069,
+        "p10_p90_coverage_pct": 79.65517241379311,
+        "p10_p90_band_width": 4.699756826203445,
+        "p10_p90_coverage_calibrated_pct": 91.0344827586207,
+        "p10_p90_band_width_calibrated": 6.179912559711461,
+        "calibration_k": 1.3149430466817822
+      },
+      "lstm_v3": {
+        "mae": 2.625045037622194,
+        "rmse": 2.898357101063183,
+        "mape_pct": 22.88729245205116,
+        "directional_accuracy_pct": 43.44827586206896
+      }
+    }
+  },
+  "lstm_v3": {
+    "variant": "raw+l1",
+    "loss": "l1",
+    "inputs": "raw",
+    "rolling_window_windows": null,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "shrinkage_per_horizon": {
+      "7-Day": 0.9,
+      "14-Day": 0.9,
+      "30-Day": 1.0,
+      "60-Day": 1.0
+    },
+    "selected_on": "validation only"
+  },
+  "timesfm_calibration": {
+    "method": "split conformal on pre-test windows only (asymmetric scale around the median)",
+    "target_coverage_pct": 80.0,
+    "n_calibration_windows": 1602,
+    "calibration_rows": [
+      120,
+      1781
+    ],
+    "purge_rows": 60,
+    "horizons": {
+      "7-Day": {
+        "calibration_coverage_before_pct": 82.64669163545568,
+        "calibration_coverage_after_pct": 80.08739076154806
+      },
+      "14-Day": {
+        "calibration_coverage_before_pct": 79.27590511860176,
+        "calibration_coverage_after_pct": 80.08739076154806
+      },
+      "30-Day": {
+        "calibration_coverage_before_pct": 76.77902621722846,
+        "calibration_coverage_after_pct": 80.08739076154806
+      },
+      "60-Day": {
+        "calibration_coverage_before_pct": 70.16229712858927,
+        "calibration_coverage_after_pct": 80.08739076154806
+      }
+    }
+  }
+}

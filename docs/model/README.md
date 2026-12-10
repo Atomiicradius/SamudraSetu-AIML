@@ -5,7 +5,7 @@
 [![PyTorch](https://img.shields.io/badge/Deep%20Learning-PyTorch-red.svg)](https://pytorch.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**SamudraSetu** is an end-to-end intelligent maritime freight forecasting and port congestion prediction platform built for **Smart India Hackathon (SIH 2026 - Problem Statement 26006)** under the **Ministry of Steel (SAIL)**. 
+**SamudraSetu** is an end-to-end intelligent maritime freight forecasting and port congestion prediction platform built as a **course project** for a steel producer. 
 
 The system transitions bulk cargo procurement from reactive spot-market purchasing to proactive, data-driven chartering strategies across major Indian East Coast trade corridors (e.g. Australia to Paradip, Mozambique to Dhamra, Indonesia to Visakhapatnam).
 
@@ -121,5 +121,5 @@ python evaluate_models.py
 
 ## 🛡️ License & Acknowledgments
 
-Developed for **Smart India Hackathon (SIH 2026)** — **Problem Statement 26006 (Ministry of Steel / SAIL)**.
+Developed as a **course project** on freight forecasting for a steel producer.
 Licensed under the [MIT License](LICENSE).

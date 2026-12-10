@@ -1,4 +1,4 @@
-# SIH 26006 — Freight Forecasting Data Collection & Engineering Plan
+# Course project: Freight Forecasting Data Collection & Engineering Plan
 
 **Project:** Development of an Intelligent Freight Forecasting Model for Optimized Vessel Chartering and Bulk Cargo Procurement from Overseas to the East Coast of India
 
@@ -28,7 +28,7 @@ The dataset should allow the system to answer:
 
 1. What is the current/expected freight rate?
 2. What is the likely freight rate over the short/medium term?
-3. Should SAIL charter now or wait?
+3. Should the buyer charter now or wait?
 4. Which vessel class is economically/operationally appropriate?
 5. What risks could materially change the forecast?
 6. What contract/chartering strategy is preferable?
@@ -677,7 +677,7 @@ Never manually edit this file.
 # 16. Recommended Repository Structure
 
 ```text
-SIH_Freight_Forecasting/
+Freight_Forecasting/
 │
 ├── README.md
 │
