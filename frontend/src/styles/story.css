@@ -1,0 +1,81 @@
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/600.css';
+
+/* Dark theme. All rules are scoped to .story-root / body.story-body so the
+   legacy dashboard stylesheet is not affected. */
+.story-root {
+  --bg: #070B14;
+  --panel: #0E1626;
+  --line: rgba(255, 255, 255, 0.08);
+  --ink: #E6EDF7;
+  --muted: #8A97AD;
+  --timesfm: #C6F432;
+  --lstm: #7DD3FC;
+  --holt: #64748B;
+  --leaky: #F87171;
+  --font-head: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+body.story-body { background: #070B14; margin: 0; }
+.story-root *, .story-root *::before, .story-root *::after { box-sizing: border-box; }
+.story-root h1, .story-root h2, .story-root h3 { font-family: var(--font-head); font-weight: 700; margin: 0; }
+.story-root a { color: var(--ink); }
+
+.story-root :focus-visible { outline: 2px solid var(--timesfm); outline-offset: 3px; border-radius: 4px; }
+.st-skip {
+  position: absolute; left: 12px; top: -48px; z-index: 100; padding: 8px 14px;
+  background: var(--timesfm); color: #07101f !important; font-weight: 600; border-radius: 6px; text-decoration: none;
+}
+.st-skip:focus { top: 12px; }
+
+.st-nav {
+  position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 20px;
+  padding: 12px clamp(16px, 4vw, 40px); background: rgba(7, 11, 20, 0.82);
+  backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+}
+.st-brand { font-family: var(--font-head); font-weight: 700; letter-spacing: 0.02em; text-decoration: none; }
+.st-nav-now { color: var(--muted); font-size: 0.82rem; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-nav-links { display: flex; gap: 18px; font-size: 0.85rem; }
+.st-nav-links a { color: var(--muted); text-decoration: none; }
+.st-nav-links a:hover { color: var(--ink); }
+.st-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: transparent; }
+.st-progress-bar { height: 100%; background: var(--timesfm); transform-origin: left; transition: transform 0.35s ease; }
+
+.st-rail { position: fixed; right: 16px; top: 50%; transform: translateY(-50%); z-index: 40; }
+.st-rail ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.st-rail-dot {
+  position: relative; display: block; width: 14px; height: 14px; padding: 0; background: none; border: 0; cursor: pointer;
+}
+.st-rail-dot::before {
+  content: ''; position: absolute; inset: 4px; border-radius: 50%; background: var(--holt); opacity: 0.55; transition: all 0.2s;
+}
+.st-rail-dot.is-past::before { background: var(--ink); opacity: 0.6; }
+.st-rail-dot.is-active::before { inset: 2px; background: var(--timesfm); opacity: 1; }
+.st-rail-label {
+  position: absolute; right: 22px; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 0.75rem;
+  background: var(--panel); border: 1px solid var(--line); padding: 4px 10px; border-radius: 6px; color: var(--ink);
+  opacity: 0; pointer-events: none; transition: opacity 0.15s;
+}
+.st-rail-dot:hover .st-rail-label, .st-rail-dot:focus-visible .st-rail-label { opacity: 1; }
+
+.st-section { min-height: 60vh; padding: clamp(48px, 8vw, 96px) clamp(16px, 6vw, 80px); border-bottom: 1px solid var(--line); }
+.st-section h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); }
+
+.st-footer {
+  display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between;
+  padding: 24px clamp(16px, 4vw, 40px) 40px; font-size: 0.78rem; color: var(--muted);
+}
+.st-footer a { color: var(--muted); }
+
+@media (max-width: 760px) {
+  .st-rail, .st-nav-links { display: none; }
+  .st-nav-now { text-align: right; }
+}
