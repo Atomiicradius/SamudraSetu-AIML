@@ -79,6 +79,7 @@ const MODELS = [
   { key: 'lstm_v2', label: 'LSTM v2 (leakage-safe)', color: 'var(--navy-slate)' },
   { key: 'lstm_v3', label: 'LSTM v3 (tuned on validation)', color: 'var(--navy-light, #7a8fb5)' },
   { key: 'lstm_wf', label: 'LSTM (walk-forward tuned)', color: 'var(--navy-light, #7a8fb5)' },
+  { key: 'lstm_macro', label: 'LSTM + macro inputs (exploratory)', color: 'var(--state-warn)' },
   { key: 'timesfm', label: 'TimesFM (zero-shot)', color: 'var(--teal-primary)' },
   { key: 'persistence+drift', label: 'Persistence + drift', color: 'var(--text-muted)' },
 ];
@@ -130,8 +131,10 @@ export default function ModelComparison() {
     const baselineMae = block.persistence?.mae;
     return MODELS.filter((model) => block[model.key]).map((model) => {
       const metrics = block[model.key];
+      const macroNotSelected = model.key === 'lstm_macro' && data?.lstm_macro?.chosen?.inputs === 'bdi_only';
       return {
         ...model,
+        label: macroNotSelected ? `${model.label}, macro not selected` : model.label,
         mae: metrics.mae,
         rmse: metrics.rmse,
         mape: metrics.mape_pct,
@@ -332,6 +335,15 @@ export default function ModelComparison() {
                 <p className="cmp-footnote">
                   The interval is a paired moving-block bootstrap (blocks of 20, 2,000 resamples) of the model&apos;s
                   MAE divided by persistence MAE. A model counts as better only if the whole interval is below 1.00.
+                </p>
+              )}
+              {rows.some((row) => row.key === 'lstm_macro') && (
+                <p className="cmp-footnote">
+                  Exploratory: &quot;LSTM + macro inputs&quot; adds Brent and USD/INR as inputs and was not corrected for
+                  multiple comparisons.
+                  {data?.lstm_macro?.chosen?.inputs === 'bdi_only'
+                    ? ' The variant selected on the walk-forward folds used Baltic Dry Index inputs only.'
+                    : ' The variant selected on the walk-forward folds used the macro inputs.'}
                 </p>
               )}
               <p className="cmp-footnote">
