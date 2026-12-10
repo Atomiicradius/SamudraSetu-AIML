@@ -83,7 +83,7 @@ Every user-facing feature is built as a vertical slice: the real UI is built fir
 
 ### 14 Historical Data Ingestion Pipeline
 **UI:** None.
-**Logic:** `backend/ingestion/freight_ingestion.py` and `market_ingestion.py`, plus `freight_observations`/`market_observations` tables + migration exactly per `architecture.md`, each record tagged with `source` and `available_as_of`. Because the exact SAIL dataset (unit, frequency, coverage) is one of `deliverables.md`'s unresolved "Critical Questions," this pipeline is built and tested against a structurally-representative **sample dataset** placed in `data/raw/sample/` that conforms to the canonical schema in `model.md` — explicitly labeled as a development placeholder, not a real or invented external data source, pending SAIL's actual dataset.
+**Logic:** `backend/ingestion/freight_ingestion.py` and `market_ingestion.py`, plus `freight_observations`/`market_observations` tables + migration exactly per `architecture.md`, each record tagged with `source` and `available_as_of`. Because the exact the buyer dataset (unit, frequency, coverage) is one of `deliverables.md`'s unresolved "Critical Questions," this pipeline is built and tested against a structurally-representative **sample dataset** placed in `data/raw/sample/` that conforms to the canonical schema in `model.md` — explicitly labeled as a development placeholder, not a real or invented external data source, pending the buyer's actual dataset.
 **Verification:** Running the ingestion module against the sample files populates both tables with correct `available_as_of` tagging; a pytest asserts the unique constraints and that no row is missing its availability timestamp.
 
 ### 15 Data Preprocessing, Cleaning & Frequency Alignment
@@ -249,7 +249,7 @@ Every user-facing feature is built as a vertical slice: the real UI is built fir
 
 ### 44 Post-Requirement Orchestration Pipeline
 **UI:** Decision Dashboard shows a single coherent loading sequence (skeletons across the recommendation card and compact forecast chart) rather than independently-loading fragments.
-**Logic:** On requirement submission, orchestrate forecast (27) → feasibility (32) → risk (35) → recommendation (39) generation as one pipeline call from `backend/api/routers/requirements.py` (or a dedicated orchestration function in `domain/recommendation/`), matching `architecture.md`'s Data Flow → Recommendation Generation. Given SIH prototype scale this may be a synchronous chained call; if any step is slow enough to matter, it is dispatched via Celery with a status the frontend can poll.
+**Logic:** On requirement submission, orchestrate forecast (27) → feasibility (32) → risk (35) → recommendation (39) generation as one pipeline call from `backend/api/routers/requirements.py` (or a dedicated orchestration function in `domain/recommendation/`), matching `architecture.md`'s Data Flow → Recommendation Generation. Given course prototype scale this may be a synchronous chained call; if any step is slow enough to matter, it is dispatched via Celery with a status the frontend can poll.
 **Verification:** Submitting the example requirement from a clean requirement produces a fully-populated Decision Dashboard without the user needing to manually trigger each supporting page first.
 
 ### 45 Decision Dashboard SavingsEstimate — Real Backtested Data Wiring

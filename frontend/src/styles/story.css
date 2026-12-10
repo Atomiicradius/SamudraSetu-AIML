@@ -345,3 +345,7 @@ body.story-body { background: #070B14; margin: 0; }
   .pl-form { position: static; }
   .pl-cards.cols-2 { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 520px) {
+  .pl-table { font-size: 0.78rem; }
+  .pl-table th, .pl-table td { padding: 8px 4px; white-space: normal; }
+}

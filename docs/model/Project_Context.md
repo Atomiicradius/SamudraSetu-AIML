@@ -1,9 +1,8 @@
-# SIH 2026 — Problem Statement 26006
+# Course project: freight forecasting and chartering decision support
 ## Intelligent Freight Forecasting & Vessel Chartering Decision Support System
 
-**Organization:** Ministry of Steel  
-**Department:** SAIL  
-**Problem Statement ID:** 26006  
+**Organisation:** a steel producer  
+**Organisation:** a steel producer  
 **Category:** Software  
 **Theme:** Transportation & Logistics
 
@@ -11,11 +10,11 @@
 
 # 1. Project Context
 
-SAIL currently relies heavily on daily freight-market exploration and individual spot contracts for bulk-cargo procurement from overseas origins to ports on India's East Coast.
+The buyer currently relies heavily on daily freight-market exploration and individual spot contracts for bulk-cargo procurement from overseas origins to ports on India's East Coast.
 
 Freight markets are volatile. Rates depend on shipping supply/demand, commodity markets, bunker/fuel prices, port congestion, seasonality, vessel availability, macroeconomic conditions, weather, geopolitical disruptions, and route-specific characteristics.
 
-The project aims to move SAIL from a **reactive, spot-market-driven process** toward a **proactive, predictive chartering strategy**, especially for short-term and medium-term multiple-voyage contracts.
+The project aims to move the buyer from a **reactive, spot-market-driven process** toward a **proactive, predictive chartering strategy**, especially for short-term and medium-term multiple-voyage contracts.
 
 The central technical challenge is **freight-rate forecasting**. Vessel selection, charter timing, contract strategy, and risk warnings should be built as downstream decision-support layers on top of the forecasting and data infrastructure.
 
@@ -35,11 +34,11 @@ Develop a robust, explainable, backtested forecasting system capable of answerin
 2. **Where is the freight rate likely to move over the next 7/14/30/60 days?**
 3. **How uncertain is that forecast?**
 4. **Is the market likely to rise or fall?**
-5. **When should SAIL enter the charter market?**
+5. **When should the buyer enter the charter market?**
 6. **Which vessel class is operationally/economically suitable?**
-7. **Should SAIL use spot, short-term, or medium-term multiple-voyage contracting?**
+7. **Should the buyer use spot, short-term, or medium-term multiple-voyage contracting?**
 8. **What risks or disruptions could materially affect the decision?**
-9. **What would historically have happened if SAIL followed the system's recommendations?**
+9. **What would historically have happened if the buyer followed the system's recommendations?**
 
 ---
 
@@ -580,7 +579,7 @@ Potential approaches:
 - Meta-model
 - Regime-dependent weighting
 
-A simpler weighted ensemble is preferable for the initial SIH implementation.
+A simpler weighted ensemble is preferable for the initial implementation.
 
 ---
 
@@ -772,7 +771,7 @@ Can the model detect meaningful upcoming rate changes?
 
 Backtest:
 
-> If SAIL followed the system's recommendations historically, what would the estimated freight expenditure have been?
+> If the buyer followed the system's recommendations historically, what would the estimated freight expenditure have been?
 
 Compare:
 
@@ -1164,7 +1163,7 @@ Alternative for rapid prototype:
 
 - Streamlit
 
-For SIH demo quality, a React dashboard is preferable if the team has frontend capacity.
+For demo quality, a React dashboard is preferable if the team has frontend capacity.
 
 ## Deployment
 
@@ -1502,7 +1501,7 @@ Displays reasoning and confidence.
 
 ---
 
-# 44. What Counts as a Strong SIH Deliverable?
+# 44. What Counts as a Strong Deliverable?
 
 The minimum credible deliverable should contain:
 
@@ -1819,7 +1818,7 @@ Do not build the dashboard around a model until this experiment is complete.
 
 Before final architecture lock:
 
-1. What exact freight-rate dataset does SAIL provide?
+1. What exact freight-rate dataset does the buyer provide?
 2. Is the rate voyage-specific or index-based?
 3. Is it USD/MT, USD/day, or another unit?
 4. What historical period is available?
@@ -1831,7 +1830,7 @@ Before final architecture lock:
 10. Which external variables are actually available?
 11. Which external data sources are legally/licensing-wise usable?
 12. How frequently can the production system refresh data?
-13. What forecast horizon does SAIL actually care about?
+13. What forecast horizon does the buyer actually care about?
 14. What constitutes a "successful" recommendation?
 15. What baseline chartering strategy should savings be compared against?
 

@@ -25,7 +25,7 @@ The unified root merge commit has both original repository tips as parents:
 This preserves all original commits, author names, and author emails. The
 original GitHub remotes remain configured as `repo-a` and `repo-b`. The source
 clones were moved to the recoverable sibling directory
-`C:\Users\Lenovo\Desktop\sih\SamudraSeva-source-repositories`.
+`C:\Users\Lenovo\Desktop\SamudraSeva-source-repositories`.
 
 ## Connected endpoints
 

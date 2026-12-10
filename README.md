@@ -95,5 +95,5 @@ are configured as the `repo-a` and `repo-b` remotes. Use `git log --all --graph`
 or `git shortlog -sne --all` to inspect the retained authorship.
 
 The original local clones were moved, not destroyed, to the recoverable sibling
-directory `C:\Users\Lenovo\Desktop\sih\SamudraSeva-source-repositories` after
+directory `C:\Users\Lenovo\Desktop\SamudraSeva-source-repositories` after
 their histories were imported.

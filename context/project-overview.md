@@ -2,9 +2,9 @@
 
 ## About the Project
 
-This project is being developed for Smart India Hackathon 2026, Problem Statement 26006, submitted by SAIL (Steel Authority of India Limited) under the Ministry of Steel, in the Transportation & Logistics category.
+This project is a course project on freight forecasting for an Indian integrated steel producer, in the Transportation & Logistics category.
 
-SAIL currently relies heavily on daily freight-market exploration and individual spot contracts for bulk-cargo procurement from overseas origins to ports on India's East Coast. This project builds a decision-support system that helps SAIL move from a reactive, spot-market-driven process toward a proactive, predictive chartering strategy, particularly for short-term and medium-term multiple-voyage contracts.
+The buyer currently relies heavily on daily freight-market exploration and individual spot contracts for bulk-cargo procurement from overseas origins to ports on India's East Coast. This project builds a decision-support system that helps the buyer move from a reactive, spot-market-driven process toward a proactive, predictive chartering strategy, particularly for short-term and medium-term multiple-voyage contracts.
 
 The central technical challenge is freight-rate forecasting. Freight-rate forecasting is the central intelligence layer of the system. Vessel feasibility, charter timing, contract strategy comparison, and risk assessment are downstream decision-support modules that consume the forecast's outputs — they do not operate independently of it.
 
@@ -23,7 +23,7 @@ USER REQUIREMENT
 
 North Star: Given a real cargo procurement requirement today, the system uses information that was actually available today to estimate future freight-rate distributions, assess uncertainty and operational constraints, and recommend a commercially sensible chartering strategy — with evidence from historical backtesting that the strategy would have improved upon a reasonable baseline.
 
-This is a **decision-support system**. It is explicitly **not** an autonomous chartering system. It does not execute contracts, book vessels, move money, or communicate with shipowners/brokers on SAIL's behalf.
+This is a **decision-support system**. It is explicitly **not** an autonomous chartering system. It does not execute contracts, book vessels, move money, or communicate with shipowners/brokers on the buyer's behalf.
 
 **Initial geographic scope** — overseas origins: Australia, United States, Mozambique, Russia, Indonesia. Indian East Coast destinations: Paradip, Visakhapatnam/Vizag, Gangavaram, Gopalpur, Dhamra, Sagar/Sandheads, Haldia. The product should be designed so additional routes/ports can be added later without redesign.
 
@@ -33,17 +33,17 @@ This is a **decision-support system**. It is explicitly **not** an autonomous ch
 
 ## The Problem It Solves
 
-The system should help a SAIL procurement/freight decision-maker answer:
+The system should help a procurement/freight decision-maker answer:
 
 1. What is the current/expected freight rate?
 2. Where is the freight rate likely to move over the next 7/14/30/60 days?
 3. How uncertain is that forecast?
 4. Is the market likely to rise or fall?
-5. When should SAIL enter the charter market?
+5. When should the buyer enter the charter market?
 6. Which vessel class is operationally/economically suitable?
-7. Should SAIL use spot, short-term, or medium-term multiple-voyage contracting?
+7. Should the buyer use spot, short-term, or medium-term multiple-voyage contracting?
 8. What market, port, vessel, or external risks could materially affect the decision?
-9. What would historically have happened if SAIL followed the system's recommendations?
+9. What would historically have happened if the buyer followed the system's recommendations?
 
 The system must connect forecasting to a commercial decision — it must not merely display a predicted freight number. Every recommendation must be explainable in business terms, not presented as an opaque model output.
 
@@ -184,7 +184,7 @@ This section describes product-level entities and their relationships conceptual
 
 Clarify which data represents:
 
-1. **User-provided procurement requirements** — data entered per-session by the SAIL user (Procurement Requirement, Cargo, optional constraints). This is request-scoped, not shared reference data.
+1. **User-provided procurement requirements** — data entered per-session by the end user (Procurement Requirement, Cargo, optional constraints). This is request-scoped, not shared reference data.
 2. **Shared reference/master data** — Route, Port, and Vessel/Vessel Class data. This is shared maritime market/reference data, not data owned by an individual user account. Do not model this as user-owned data; this is an enterprise decision-support application operating on shared market and reference data, not a consumer SaaS application with per-user data silos.
 3. **Historical market data** — Freight Observation and Market Observation records, ingested over time and always tagged with the timestamp at which they became available.
 4. **Forecast outputs** — Forecast and Forecast Distribution/Prediction Interval records generated by the forecasting layer.
@@ -203,7 +203,7 @@ Not every listed variable is guaranteed to be available in the first release. Wh
 
 ## Features In Scope
 
-Required for the initial credible SIH deliverable:
+Required for the initial credible deliverable:
 
 - Procurement requirement input (required and optional fields as specified above)
 - Route selection within the initial geographic scope
@@ -251,11 +251,11 @@ The following are explicitly excluded to prevent scope creep:
 - Use of future information in historical backtesting
 - Features that require unavailable proprietary data, unless clearly marked as future/integration-dependent work
 
-If a capability is useful but not necessary for the SIH demonstration, it should be classified as future work rather than silently included.
+If a capability is useful but not necessary for the demonstration, it should be classified as future work rather than silently included.
 
 ## Target User
 
-The primary user is an enterprise freight/procurement decision-maker at SAIL involved in overseas bulk-cargo procurement and vessel chartering decisions.
+The primary user is an enterprise freight/procurement decision-maker at the steel producer involved in overseas bulk-cargo procurement and vessel chartering decisions.
 
 The user should be assumed to:
 

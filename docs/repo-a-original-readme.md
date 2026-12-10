@@ -1,8 +1,8 @@
 # Freight Forecasting & Vessel Chartering Decision Support (MVP Prototype)
 
-SIH 2026 — Problem Statement 26006 (SAIL freight forecasting & vessel chartering decision support).
+Course project: freight forecasting and vessel chartering decision support.
 
-This is an overnight hackathon-qualifier prototype: a **single Streamlit app**, no
+This is a quick prototype: a **single Streamlit app**, no
 database, no auth, no microservices. It exists to show a working, end-to-end
 pipeline — requirement → data → forecast → feasibility → risk → recommendation →
 backtest — where every number on screen is genuinely computed, not asserted.
@@ -39,7 +39,7 @@ pipeline described below.
 For any (origin, destination, vessel_class) combination, `data/generate_data.py`
 generates a synthetic ~2-year daily rate series (trend + annual seasonal wobble
 + weekly wobble + noise + a small random-walk component) — clearly marked as
-placeholder, **not real SAIL data**.
+placeholder, **not real company data**.
 
 **Reproducibility is deliberate and load-bearing for a live demo:** the
 random generator is seeded from a SHA-256 hash of the route + vessel + cargo
@@ -51,7 +51,7 @@ same series and every downstream number. Series are cached
 
 If `data/freight_rates.csv` exists and contains rows matching the selected
 (route, vessel_class, cargo_type), the app prefers that "real" data over
-synthetic generation — so a real SAIL extract can be dropped in with the same
+synthetic generation — so a real company extract can be dropped in with the same
 schema (`date, route, vessel_class, cargo_type, rate_usd_per_mt`) and
 everything downstream recomputes from it unchanged, with no code changes.
 
@@ -75,7 +75,7 @@ everything downstream recomputes from it unchanged, with no code changes.
 ## Honest note on what's real vs. simplified
 
 **Data is synthetic.** Every series is generated placeholder data, clearly
-marked as such in `data/generate_data.py`. It is **not** real SAIL
+marked as such in `data/generate_data.py`. It is **not** real company
 freight-rate data — see "Data" above for how a real CSV can override it.
 
 **Genuinely computed, end-to-end, for whichever combination is selected:**

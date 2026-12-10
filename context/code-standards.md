@@ -150,7 +150,7 @@ Never expose secrets, credentials, or sensitive internal information in logs or 
 - A `.env.example` file documents every required environment variable with a placeholder value; actual `.env` files are gitignored and never committed.
 - Model/domain parameters that are not secrets (forecast horizons, hyperparameters, thresholds) go in `backend/config/model_config.yaml`, not environment variables — environment variables are for deployment-specific values, `model_config.yaml` is for the project's own tunable parameters, per `architecture.md`.
 - Local development configuration (Docker Compose defaults, local `.env`) uses safe, non-production placeholder credentials only; production configuration is supplied through the deployment environment (e.g., orchestrator secrets), never checked into the repo in any form.
-- No code path branches on "is this a demo/hackathon build" to skip validation or safety checks that would matter in a real deployment — write the code as if it will run against real data, since the point-in-time and layer-boundary rules exist regardless of deployment context.
+- No code path branches on "is this a demo build" to skip validation or safety checks that would matter in a real deployment — write the code as if it will run against real data, since the point-in-time and layer-boundary rules exist regardless of deployment context.
 
 Never hard-code credentials, API keys, passwords, or environment-specific secrets.
 
