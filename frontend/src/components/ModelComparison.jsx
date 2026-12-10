@@ -44,7 +44,7 @@ const MODELS = [
   { key: 'persistence', label: 'Persistence (baseline)', color: 'var(--text-faint)' },
   { key: 'holt', label: 'Holt', color: 'var(--border-strong)' },
   { key: 'lstm (old)', label: 'Original LSTM', color: 'var(--state-warn)' },
-  { key: 'lstm_v2', label: 'LSTM v2 (leak-free)', color: 'var(--navy-slate)' },
+  { key: 'lstm_v2', label: 'LSTM v2 (leakage-safe)', color: 'var(--navy-slate)' },
   { key: 'timesfm', label: 'TimesFM (zero-shot)', color: 'var(--teal-primary)' },
   { key: 'persistence+drift', label: 'Persistence + drift', color: 'var(--text-muted)' },
 ];
@@ -134,7 +134,7 @@ export default function ModelComparison() {
               <h2 className="section-heading-primary">Model comparison: LSTM vs TimesFM vs baselines</h2>
               <p className="cmp-lede">
                 Every model forecasts the same held-out test windows
-                {isNum(data?.n_test_windows) ? ` (${data.n_test_windows})` : ''}; error is measured in
+                {isNum(data?.n_test_windows) ? ` (${data.n_test_windows})` : ''}; error is measured in{' '}
                 {dataset.errorLabel} against the value that actually occurred {horizon} rows ahead.
               </p>
             </div>
@@ -184,7 +184,7 @@ export default function ModelComparison() {
             <>
               <div className="cmp-chart-card">
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-                  <div className="cmp-chart-title">Mean absolute error ({dataset.errorLabel.toLowerCase()}), {horizon}-step horizon</div>
+                  <div className="cmp-chart-title">Mean absolute error ({dataset.errorLabel}), {horizon}-step horizon</div>
                   {hasOldLstm && (
                     <label
                       style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 8, fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', cursor: 'pointer' }}
@@ -224,7 +224,7 @@ export default function ModelComparison() {
                         y={baselineMae}
                         stroke="var(--text-secondary)"
                         strokeDasharray="4 4"
-                        label={{ value: 'persistence', position: 'insideTopLeft', fontSize: 10, fill: 'var(--text-secondary)' }}
+                        label={{ value: 'persistence', position: 'insideTopRight', fontSize: 10, fill: 'var(--text-secondary)' }}
                       />
                     )}
                     <Bar dataKey="mae" radius={[4, 4, 0, 0]} isAnimationActive={false}>
