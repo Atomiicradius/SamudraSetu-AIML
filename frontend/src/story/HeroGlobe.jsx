@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { loadLand } from '../data/landData.js';
 import { useReducedMotion } from './motion.js';
 
 // react-globe.gl (and three.js) load as their own chunk, only when the hero mounts.
@@ -43,8 +42,8 @@ export default function HeroGlobe() {
   const wrap = useRef(null);
   const globe = useRef(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
-  const [land, setLand] = useState([]);
-  useEffect(() => { let on = true; loadLand('50m').then((f) => on && setLand(f.features ?? [f])).catch(() => {}); return () => { on = false; }; }, []);
+  // night-lights texture with the real coastline baked in (frontend/scripts/make_globe_texture.py)
+  const texture = `${import.meta.env.BASE_URL}globe/earth-night-coast.jpg`;
   const [ok] = useState(webglAvailable);
   const touch = useMemo(coarse, []);
 
@@ -79,7 +78,8 @@ export default function HeroGlobe() {
   // Slow auto-rotate that pauses on hover; no scroll-zoom so the page still scrolls.
   const onReady = () => {
     const g = globe.current;
-    if (!g) return;
+    // the ref can lag the ready event when the texture is cached; try again shortly
+    if (!g) { setTimeout(onReady, 50); return; }
     const c = g.controls();
     c.autoRotate = !reduced;
     c.autoRotateSpeed = 0.45;
@@ -105,10 +105,8 @@ export default function HeroGlobe() {
       {ok && size.w > 0 ? (
         <Suspense fallback={<Fallback />}>
           <Globe ref={globe} width={size.w} height={size.h} globeOffset={offset} backgroundColor="rgba(0,0,0,0)" onGlobeReady={onReady}
-            globeImageUrl={`${import.meta.env.BASE_URL}globe/earth-night.jpg`}
+            globeImageUrl={texture}
             showAtmosphere atmosphereColor="#3B82F6" atmosphereAltitude={0.22}
-            polygonsData={land} polygonCapColor={() => 'rgba(90,140,220,0.10)'} polygonSideColor={() => 'rgba(0,0,0,0)'}
-            polygonStrokeColor={() => 'rgba(125,211,252,0.55)'} polygonAltitude={0.0012} polygonsTransitionDuration={0}
             pointsData={points} pointLat="lat" pointLng="lng" pointColor={() => LIME} pointAltitude={0.012} pointRadius={0.42} pointLabel="name"
             ringsData={points} ringLat="lat" ringLng="lng" ringColor={() => (t) => `rgba(198,244,50,${1 - t})`}
             ringMaxRadius={3} ringPropagationSpeed={reduced ? 0 : 1.6} ringRepeatPeriod={reduced ? 0 : 1800}
