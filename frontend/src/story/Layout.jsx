@@ -2,6 +2,7 @@ import { Suspense, useEffect, useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 
+import DotBackground from './DotBackground.jsx';
 import Navbar from './Navbar.jsx';
 import SmoothScroll from './SmoothScroll.jsx';
 import { getLenis, reducedMotionNow } from './motion.js';
@@ -41,6 +42,7 @@ export default function Layout() {
 
   return (
     <div className="story-root">
+      <DotBackground />
       {/* Keyed so Lenis and its ScrollTrigger hooks are rebuilt for each route. */}
       <SmoothScroll key={pathname} />
       <a className="st-skip" href="#main" onClick={(e) => { e.preventDefault(); mainRef.current?.focus(); }}>Skip to content</a>

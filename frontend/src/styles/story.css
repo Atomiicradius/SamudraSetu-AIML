@@ -238,3 +238,14 @@ body.story-body { background: #070B14; margin: 0; }
 .st-table tbody tr.is-hover th, .st-table tbody tr.is-hover td { background: rgba(198, 244, 50, 0.07); }
 .st-race { border-color: var(--timesfm); color: var(--timesfm); }
 .st-race.is-on { color: #07101f; }
+
+/* ---- dots, globe ---- */
+.st-dots { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.st-main, .st-footer { position: relative; z-index: 1; }
+.st-hero-visual { min-height: 420px; }
+.st-globe { position: relative; width: 100%; height: clamp(320px, 56vh, 620px); }
+.st-globe canvas { outline: none; }
+.st-globe.is-static { pointer-events: none; }
+.st-globe-note { position: absolute; left: 4px; bottom: 4px; font-size: 0.74rem; color: var(--muted); background: rgba(7, 11, 20, 0.6); padding: 3px 10px; border-radius: 999px; pointer-events: none; }
+.st-globe-fallback { position: absolute; inset: 0; display: grid; place-items: center; }
+.st-globe-fallback span { width: min(78%, 420px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #1d3a66 0%, #0b1730 55%, #070B14 100%); box-shadow: 0 0 60px rgba(59, 130, 246, 0.35), inset -20px -20px 60px rgba(0, 0, 0, 0.5); }

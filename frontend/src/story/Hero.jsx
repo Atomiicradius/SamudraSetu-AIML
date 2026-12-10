@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import HeroGlobe from './HeroGlobe.jsx';
 
 export default function Hero() {
   return (
@@ -16,8 +17,7 @@ export default function Hero() {
           <Link className="st-btn" to="/explorer">Open the explorer</Link>
         </div>
       </div>
-      {/* The globe (Task D) is mounted here. */}
-      <div id="hero-visual" className="st-hero-visual" aria-hidden="true" />
+      <div id="hero-visual" className="st-hero-visual"><HeroGlobe /></div>
     </section>
   );
 }
