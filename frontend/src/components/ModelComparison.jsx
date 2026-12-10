@@ -104,6 +104,9 @@ export default function ModelComparison() {
         mape: metrics.mape_pct,
         direction: metrics.directional_accuracy_pct,
         coverage: metrics.p10_p90_coverage_pct,
+        coverageCal: metrics.p10_p90_coverage_calibrated_pct,
+        width: metrics.p10_p90_band_width,
+        widthCal: metrics.p10_p90_band_width_calibrated,
         multiple: isNum(baselineMae) && baselineMae > 0 ? metrics.mae / baselineMae : null,
         isBaseline: model.key === 'persistence',
       };
@@ -248,6 +251,8 @@ export default function ModelComparison() {
                       <th scope="col">Direction (%)</th>
                       <th scope="col">Error vs persistence</th>
                       <th scope="col">P10-P90 coverage (%)</th>
+                      <th scope="col">Calibrated coverage (%)</th>
+                      <th scope="col">Band width ({dataset.unit}), raw / calibrated</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -265,6 +270,12 @@ export default function ModelComparison() {
                           {isNum(row.multiple) ? `${row.multiple.toFixed(2)}×` : '-'}
                         </td>
                         <td>{fmt(row.coverage, 1)}</td>
+                        <td>{fmt(row.coverageCal, 1)}</td>
+                        <td>
+                          {isNum(row.width)
+                            ? `${row.width.toFixed(2)} / ${fmt(row.widthCal, 2)}`
+                            : '-'}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -273,6 +284,10 @@ export default function ModelComparison() {
               <p className="cmp-footnote">
                 Differences of a few percent are not statistically significant: test windows overlap,
                 and there is a single test period.
+              </p>
+              <p className="cmp-footnote">
+                Calibrated range: TimesFM&apos;s P10-P90 band rescaled per horizon (split conformal, 80% target),
+                fitted on pre-test windows only and applied once to the test windows.
               </p>
               <p className="cmp-footnote">
                 Error vs persistence is MAE divided by persistence MAE; below 1.00× means the model beat

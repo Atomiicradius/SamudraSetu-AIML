@@ -54,7 +54,11 @@
         "rmse": 0.7392493600574336,
         "mape_pct": 5.32623290048561,
         "directional_accuracy_pct": 45.674740484429066,
-        "p10_p90_coverage_pct": 74.82758620689656
+        "p10_p90_coverage_pct": 74.82758620689656,
+        "p10_p90_band_width": 1.7358972976947653,
+        "p10_p90_coverage_calibrated_pct": 73.79310344827587,
+        "p10_p90_band_width_calibrated": 1.6239056640909215,
+        "calibration_k": 0.9354848735852253
       },
       "lstm_v3": {
         "mae": 0.5721494447619678,
@@ -87,7 +91,11 @@
         "rmse": 1.0983486888418492,
         "mape_pct": 8.113579863686194,
         "directional_accuracy_pct": 39.792387543252595,
-        "p10_p90_coverage_pct": 73.10344827586206
+        "p10_p90_coverage_pct": 73.10344827586206,
+        "p10_p90_band_width": 2.4317261580763194,
+        "p10_p90_coverage_calibrated_pct": 73.10344827586206,
+        "p10_p90_band_width_calibrated": 2.447060370979286,
+        "calibration_k": 1.0063058962671592
       },
       "lstm_v3": {
         "mae": 1.0231646100367748,
@@ -120,7 +128,11 @@
         "rmse": 1.7189864726896382,
         "mape_pct": 11.843939728370481,
         "directional_accuracy_pct": 49.6551724137931,
-        "p10_p90_coverage_pct": 69.6551724137931
+        "p10_p90_coverage_pct": 69.6551724137931,
+        "p10_p90_band_width": 3.5769474539263495,
+        "p10_p90_coverage_calibrated_pct": 72.41379310344827,
+        "p10_p90_band_width_calibrated": 3.9199050900842165,
+        "calibration_k": 1.0958799760341487
       },
       "lstm_v3": {
         "mae": 1.9758373938091958,
@@ -153,7 +165,11 @@
         "rmse": 1.9258007298630393,
         "mape_pct": 14.627679865225907,
         "directional_accuracy_pct": 50.3448275862069,
-        "p10_p90_coverage_pct": 79.65517241379311
+        "p10_p90_coverage_pct": 79.65517241379311,
+        "p10_p90_band_width": 4.699756826203445,
+        "p10_p90_coverage_calibrated_pct": 91.0344827586207,
+        "p10_p90_band_width_calibrated": 6.179912559711461,
+        "calibration_k": 1.3149430466817822
       },
       "lstm_v3": {
         "mae": 2.625045037622194,
@@ -180,5 +196,33 @@
       "60-Day": 1.0
     },
     "selected_on": "validation only"
+  },
+  "timesfm_calibration": {
+    "method": "split conformal on pre-test windows only (asymmetric scale around the median)",
+    "target_coverage_pct": 80.0,
+    "n_calibration_windows": 1602,
+    "calibration_rows": [
+      120,
+      1781
+    ],
+    "purge_rows": 60,
+    "horizons": {
+      "7-Day": {
+        "calibration_coverage_before_pct": 82.64669163545568,
+        "calibration_coverage_after_pct": 80.08739076154806
+      },
+      "14-Day": {
+        "calibration_coverage_before_pct": 79.27590511860176,
+        "calibration_coverage_after_pct": 80.08739076154806
+      },
+      "30-Day": {
+        "calibration_coverage_before_pct": 76.77902621722846,
+        "calibration_coverage_after_pct": 80.08739076154806
+      },
+      "60-Day": {
+        "calibration_coverage_before_pct": 70.16229712858927,
+        "calibration_coverage_after_pct": 80.08739076154806
+      }
+    }
   }
 }

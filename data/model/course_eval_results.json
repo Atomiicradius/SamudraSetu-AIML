@@ -37,7 +37,11 @@
         "rmse": 0.4815617845561998,
         "mape_pct": 2.5057941771862358,
         "directional_accuracy_pct": 46.038863976083704,
-        "p10_p90_coverage_pct": 80.80357142857143
+        "p10_p90_coverage_pct": 80.80357142857143,
+        "p10_p90_band_width": 1.300146724496569,
+        "p10_p90_coverage_calibrated_pct": 75.89285714285714,
+        "p10_p90_band_width_calibrated": 1.1810361891602648,
+        "calibration_k": 0.9083868511975639
       }
     },
     "14-Day": {
@@ -76,7 +80,11 @@
         "rmse": 0.6602055501938013,
         "mape_pct": 3.3814708273380205,
         "directional_accuracy_pct": 51.19760479041916,
-        "p10_p90_coverage_pct": 79.76190476190477
+        "p10_p90_coverage_pct": 79.76190476190477,
+        "p10_p90_band_width": 1.7946496251083555,
+        "p10_p90_coverage_calibrated_pct": 75.0,
+        "p10_p90_band_width_calibrated": 1.6056844633303722,
+        "calibration_k": 0.8947063765905982
       }
     },
     "30-Day": {
@@ -115,7 +123,11 @@
         "rmse": 0.883769298505376,
         "mape_pct": 4.432167633247193,
         "directional_accuracy_pct": 60.53811659192825,
-        "p10_p90_coverage_pct": 83.63095238095238
+        "p10_p90_coverage_pct": 83.63095238095238,
+        "p10_p90_band_width": 2.5604776541392007,
+        "p10_p90_coverage_calibrated_pct": 78.125,
+        "p10_p90_band_width_calibrated": 2.204110993620386,
+        "calibration_k": 0.8608202419018491
       }
     },
     "60-Day": {
@@ -154,7 +166,39 @@
         "rmse": 1.2370881542957768,
         "mape_pct": 6.686768889808496,
         "directional_accuracy_pct": 67.61194029850746,
-        "p10_p90_coverage_pct": 84.82142857142857
+        "p10_p90_coverage_pct": 84.82142857142857,
+        "p10_p90_band_width": 3.5459947160312106,
+        "p10_p90_coverage_calibrated_pct": 77.23214285714286,
+        "p10_p90_band_width_calibrated": 3.0248573119574425,
+        "calibration_k": 0.8530349180392909
+      }
+    }
+  },
+  "timesfm_calibration": {
+    "method": "split conformal on pre-test windows only (asymmetric scale around the median)",
+    "target_coverage_pct": 80.0,
+    "n_calibration_windows": 3130,
+    "calibration_rows": [
+      120,
+      3309
+    ],
+    "purge_rows": 60,
+    "horizons": {
+      "7-Day": {
+        "calibration_coverage_before_pct": 83.9297124600639,
+        "calibration_coverage_after_pct": 80.03194888178913
+      },
+      "14-Day": {
+        "calibration_coverage_before_pct": 84.88817891373802,
+        "calibration_coverage_after_pct": 80.03194888178913
+      },
+      "30-Day": {
+        "calibration_coverage_before_pct": 85.17571884984025,
+        "calibration_coverage_after_pct": 80.03194888178913
+      },
+      "60-Day": {
+        "calibration_coverage_before_pct": 85.78274760383387,
+        "calibration_coverage_after_pct": 80.03194888178913
       }
     }
   }
