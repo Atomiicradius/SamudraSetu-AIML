@@ -1,0 +1,40 @@
+{
+  "dataset_path": "data/real/processed/real_market_daily.csv",
+  "rows": 2192,
+  "start_date": "2018-03-22",
+  "end_date": "2026-12-09",
+  "target_col": "bdry_etf_usd",
+  "target_label": "BDRY dry-bulk freight futures ETF",
+  "target_unit": "USD/share",
+  "target_source": "Yahoo Finance (yfinance: BDRY)",
+  "target_is_standin": true,
+  "target_description": "Breakwave Dry Bulk Shipping ETF (BDRY) daily traded price in USD/share since 2018 \u2014 real daily stand-in tracking dry-bulk freight futures (used when manual Investing.com BCI CSV is not supplied).",
+  "missing_value_rule": "forward-fill only (ffill); zero backward-fill (no future leakage)",
+  "columns": {
+    "bdry_etf_usd": {
+      "source": "Yahoo Finance (yfinance: BDRY)",
+      "unit": "USD/share",
+      "frequency": "daily (trading days)",
+      "alignment": "target observation date"
+    },
+    "usd_inr_exchange_rate": {
+      "source": "Yahoo Finance (yfinance: INR=X)",
+      "unit": "INR per USD",
+      "frequency": "daily",
+      "alignment": "backward merge_asof on date + ffill"
+    },
+    "brent_crude_usd_per_bbl": {
+      "source": "Yahoo Finance (yfinance: BZ=F)",
+      "unit": "USD/bbl",
+      "frequency": "daily",
+      "alignment": "backward merge_asof on date + ffill"
+    },
+    "coal_price_usd_per_mt": {
+      "source": "FRED (PCOALAUUSDM, Australian coal benchmark)",
+      "unit": "USD/MT",
+      "frequency": "monthly (forward-filled)",
+      "alignment": "shifted +1 month (available_as_of = month_start + 1M) + ffill",
+      "note": "Monthly series forward-filled onto daily trading calendar; explicitly labeled as monthly."
+    }
+  }
+}

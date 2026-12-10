@@ -1,0 +1,77 @@
+# Real-market dataset (data/real)
+
+Real daily market series used as a second dataset next to the simulated route series. Provenance, units and coverage are listed below so the evaluation can be checked.
+
+```text
+data/real/
+├── README_DATA.md
+├── raw/        # unmodified downloads (bdry, inr_x, brent, fred coal)
+└── processed/  # real_market_daily.csv (+ metadata): aligned daily modelling table
+```
+
+Benchmark numbers that came with the original bundle are not included: they were produced by scripts that are not in this repo. Results are recomputed by `backend/training/evaluate_real.py` and written to `data/model/real_eval_results.json`.
+
+---
+
+## 1. Real market and macro datasets (`raw/` and `processed/`)
+
+### 1.1 `raw/bdry_yfinance.csv` — Real Market Stand-In Target
+- **What it is:** Breakwave Dry Bulk Shipping ETF (`BDRY`) daily close prices pulled via `yfinance`.
+- **Status:** **Real daily market series (stand-in for dry-bulk freight futures)** — NOT a physical USD/MT route freight quote or direct Baltic index point series.
+- **Rows / Columns:** `2,192` rows × `2` columns (`date`, `value`)
+- **Date Range:** `2018-03-22` to `2026-12-09` (trading days)
+- **Unit:** `USD/share`
+- **Why used:** Investing.com BCI and Barchart BDI require user accounts/login, Trading Economics bulk downloads and official Baltic Exchange services are paid, and the open Mendeley Data BDI dataset (`10.17632/t76ckh2ygg.1`) only spans `2012-08-01` to `2019-07-31`.
+
+### 1.2 `raw/inr_x_yfinance.csv` — Real Macro FX Input
+- **What it is:** USD/INR spot exchange rate (`INR=X`) pulled via `yfinance`.
+- **Status:** **Real daily market data**
+- **Rows / Columns:** `2,328` rows × `2` columns (`date`, `usd_inr_exchange_rate`)
+- **Date Range:** `2018-01-01` to `2026-12-10`
+- **Unit:** `INR per USD`
+
+### 1.3 `raw/brent_bzf_yfinance.csv` — Real Crude / Bunker Proxy Input
+- **What it is:** Brent Crude Oil futures (`BZ=F`) pulled via `yfinance`.
+- **Status:** **Real daily market data** (used as bunker/marine fuel cost proxy; actual VLSFO/HSFO bunker prices are not included).
+- **Rows / Columns:** `2,251` rows × `2` columns (`date`, `brent_crude_usd_per_bbl`)
+- **Date Range:** `2018-01-02` to `2026-12-10`
+- **Unit:** `USD/bbl`
+
+### 1.4 `raw/fred_pcoalauusdm.csv` — Real Coal Benchmark (Monthly)
+- **What it is:** Global price of Australian thermal coal (`PCOALAUUSDM`) from FRED.
+  *(Note: `PCOALAUUSDA` on FRED is the annual series; `PCOALAUUSDM` is the monthly series.)*
+- **Status:** **Real monthly macroeconomic series**
+- **Rows / Columns:** `418` rows × `2` columns (`observation_date`, `PCOALAUUSDM`)
+- **Date Range:** `1992-01-01` to `2026-10-01`
+- **Unit:** `USD/MT`
+- **Frequency:** **Monthly** (must be forward-filled and explicitly labeled as monthly).
+
+### 1.5 `processed/real_market_daily.csv` (+ `real_market_metadata.json`)
+- **What it is:** Leakage-safe daily aligned matrix joining `bdry_etf_usd` (target) with `usd_inr_exchange_rate`, `brent_crude_usd_per_bbl`, and `coal_price_usd_per_mt`.
+- **Rows / Columns:** `2,192` rows × `5` columns (`date`, `bdry_etf_usd`, `usd_inr_exchange_rate`, `brent_crude_usd_per_bbl`, `coal_price_usd_per_mt`)
+- **Date Range:** `2018-03-22` to `2026-12-09`
+- **Missing Value & Point-in-Time Alignment Rules:**
+  - `INR=X` and `BZ=F`: backward `merge_asof` on `date` + forward-fill (`ffill`) only.
+  - `PCOALAUUSDM` (monthly): shifted **`+1 month`** (`available_as_of = observation_date + 1 month`) before backward `merge_asof` + `ffill` so a month's average never leaks before the month ends.
+  - **Zero backward-fill (`bfill`)** anywhere; zero NaNs present.
+
+---
+
+---
+
+## 2. What is present vs. what is still missing
+
+### Present & Verified Real Data
+- [x] Daily dry-bulk freight futures ETF stand-in (`BDRY`, 2018–2026)
+- [x] Daily USD/INR FX rate (`INR=X`, 2018–2026)
+- [x] Daily Brent Crude oil futures (`BZ=F`, 2018–2026)
+- [x] Monthly Australian thermal coal price (`PCOALAUUSDM`, 1992–2026, point-in-time shifted and forward-filled)
+- [x] Leakage-safe combined daily modeling matrix (`real_market_daily.csv`)
+
+### Still Missing (External / Paid / Login-Gated Data)
+- [ ] **Baltic Capesize Index (BCI) or Baltic Dry Index (BDI) CSV (2018–present):** Preferred real index target in `index points` (requires free manual login download from Investing.com or Barchart, or paid Baltic Exchange/Trading Economics feed). A downloaded file would need its own loader; none exists yet.
+- [ ] **Real Route-Specific Physical Freight Quotes (`USD/MT`):** Actual broker assessments (e.g., Newcastle–Paradip Capesize, Indonesia–Vizag Panamax, Mozambique–Dhamra Supramax) — currently proprietary (Clarksons, Baltic Exchange, S&P Global Platts, Argus). The route-specific USD/MT series elsewhere in this repo are synthetic.
+- [ ] **Real Bunker Fuel Prices (`VLSFO` / `HSFO` in `USD/MT`):** Currently proxied using Brent crude (`BZ=F` in `USD/bbl`); Singapore/Fujairah/Indian port VLSFO bunker assessments are missing.
+- [ ] **Real Historical Port Congestion & Vessel Wait-Time Logs:** `master_port_ml_dataset.csv` uses simulated port anchorage/wait-time rows (`sim_wait_hours`, `sim_anchorage_count`) for only Newcastle and Paradip in 2025. Real AIS / Indian Port Association / IPA daily berth queue & waiting-hour logs across all 7 Indian ports (`Paradip`, `Visakhapatnam`, `Gangavaram`, `Gopalpur`, `Dhamra`, `Sagar/Sandheads`, `Haldia`) are missing.
+- [ ] **Surveyed Port Physical Particulars & Live Draft/Tide Advisories:** Current port constraints (`draft`, `LOA`, `beam`, `DWT`) are representative static limits with some intentionally missing (`unknown`) fields.
+- [ ] **Real Vessel Availability / Fleet Tonnage Supply Indicators:** Currently a user-selected scenario input (`Low` / `Medium` / `High`), not a live AIS/fleet supply feed.

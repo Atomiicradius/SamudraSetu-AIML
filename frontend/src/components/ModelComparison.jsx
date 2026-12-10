@@ -11,10 +11,32 @@ import {
   YAxis,
 } from 'recharts';
 
-// Read-only view of a static evaluation file (public/course_eval_results.json).
+// Read-only view of static evaluation files in public/.
 // Shape: { n_test_windows, horizons: { "7-Day": { <model key>: { mae, rmse,
 // mape_pct, directional_accuracy_pct, p10_p90_coverage_pct? } } } }
-const RESULTS_URL = `${import.meta.env.BASE_URL}course_eval_results.json`;
+// directional_accuracy_pct is a percent for every model, or null when the model
+// has no direction (persistence).
+const DATASETS = [
+  {
+    id: 'simulated',
+    label: 'Simulated route series',
+    url: `${import.meta.env.BASE_URL}course_eval_results.json`,
+    unit: '$/t',
+    axisPrefix: '$',
+    errorLabel: 'USD per tonne',
+    notice: 'Freight series is simulated (random-walk proxy). A model is useful only if it beats persistence.',
+  },
+  {
+    id: 'real',
+    label: 'Real market (BDRY ETF)',
+    url: `${import.meta.env.BASE_URL}real_eval_results.json`,
+    unit: '$/share',
+    axisPrefix: '$',
+    errorLabel: 'USD per share',
+    notice: 'Real daily prices of the BDRY dry-bulk freight ETF, used as a stand-in for freight. '
+      + 'The unit is USD/share, not a route quote in USD/MT.',
+  },
+];
 const HORIZONS = [7, 14, 30, 60];
 
 // Display order and labels; keys match the JSON exactly.
@@ -28,7 +50,7 @@ const MODELS = [
 ];
 
 const isNum = (value) => typeof value === 'number' && Number.isFinite(value);
-const fmt = (value, digits) => (isNum(value) ? value.toFixed(digits) : '-');
+const fmt = (value, digits, empty = '-') => (isNum(value) ? value.toFixed(digits) : empty);
 
 function isValid(payload) {
   return Boolean(payload && typeof payload === 'object' && payload.horizons
@@ -36,26 +58,33 @@ function isValid(payload) {
 }
 
 export default function ModelComparison() {
-  const [data, setData] = useState(null);
-  const [failed, setFailed] = useState(false);
+  const [datasetId, setDatasetId] = useState('simulated');
+  const [payloads, setPayloads] = useState({});
+  const [failedIds, setFailedIds] = useState({});
   const [horizon, setHorizon] = useState(30);
   const [hideLstm, setHideLstm] = useState(false);
 
+  const dataset = DATASETS.find((d) => d.id === datasetId);
+  const data = payloads[datasetId] ?? null;
+  const failed = Boolean(failedIds[datasetId]);
+
   useEffect(() => {
     let active = true;
-    fetch(RESULTS_URL)
-      .then((response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return response.json();
-      })
-      .then((payload) => {
-        if (!active) return;
-        if (isValid(payload)) setData(payload);
-        else setFailed(true);
-      })
-      .catch(() => {
-        if (active) setFailed(true);
-      });
+    DATASETS.forEach(({ id, url }) => {
+      fetch(url)
+        .then((response) => {
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return response.json();
+        })
+        .then((payload) => {
+          if (!active) return;
+          if (isValid(payload)) setPayloads((prev) => ({ ...prev, [id]: payload }));
+          else setFailedIds((prev) => ({ ...prev, [id]: true }));
+        })
+        .catch(() => {
+          if (active) setFailedIds((prev) => ({ ...prev, [id]: true }));
+        });
+    });
     return () => {
       active = false;
     };
@@ -81,6 +110,7 @@ export default function ModelComparison() {
   }, [data, horizon]);
 
   const baselineMae = rows.find((row) => row.isBaseline)?.mae;
+  const hasOldLstm = rows.some((row) => row.key === 'lstm (old)');
 
   // Chart-only filter: the table below always lists every model.
   const chartRows = useMemo(
@@ -105,8 +135,21 @@ export default function ModelComparison() {
               <p className="cmp-lede">
                 Every model forecasts the same held-out test windows
                 {isNum(data?.n_test_windows) ? ` (${data.n_test_windows})` : ''}; error is measured in
-                USD per tonne against the rate that actually occurred {horizon} rows ahead.
+                {dataset.errorLabel} against the value that actually occurred {horizon} rows ahead.
               </p>
+            </div>
+            <div className="cmp-horizons" role="group" aria-label="Dataset">
+              {DATASETS.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  className={`cmp-horizon-btn${d.id === datasetId ? ' cmp-horizon-active' : ''}`}
+                  aria-pressed={d.id === datasetId}
+                  onClick={() => setDatasetId(d.id)}
+                >
+                  {d.label}
+                </button>
+              ))}
             </div>
             <div className="cmp-horizons" role="group" aria-label="Forecast horizon">
               {HORIZONS.map((h) => (
@@ -124,7 +167,7 @@ export default function ModelComparison() {
           </div>
 
           <div className="cmp-notice" role="note">
-            Freight series is simulated (random-walk proxy). A model is useful only if it beats persistence.
+            {dataset.notice}
           </div>
 
           {failed && (
@@ -141,17 +184,19 @@ export default function ModelComparison() {
             <>
               <div className="cmp-chart-card">
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-                  <div className="cmp-chart-title">Mean absolute error (USD per tonne), {horizon}-day horizon</div>
-                  <label
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 8, fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', cursor: 'pointer' }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={hideLstm}
-                      onChange={(event) => setHideLstm(event.target.checked)}
-                    />
-                    Hide original LSTM
-                  </label>
+                  <div className="cmp-chart-title">Mean absolute error ({dataset.errorLabel.toLowerCase()}), {horizon}-step horizon</div>
+                  {hasOldLstm && (
+                    <label
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 8, fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', cursor: 'pointer' }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={hideLstm}
+                        onChange={(event) => setHideLstm(event.target.checked)}
+                      />
+                      Hide original LSTM
+                    </label>
+                  )}
                 </div>
                 <ResponsiveContainer width="100%" height={280}>
                   <BarChart data={chartRows} margin={{ top: 12, right: 16, bottom: 8, left: 0 }}>
@@ -168,10 +213,10 @@ export default function ModelComparison() {
                       axisLine={false}
                       width={44}
                       domain={[0, yMax]}
-                      tickFormatter={(value) => `$${value}`}
+                      tickFormatter={(value) => `${dataset.axisPrefix}${value}`}
                     />
                     <Tooltip
-                      formatter={(value) => [`$${Number(value).toFixed(3)} / t`, 'MAE']}
+                      formatter={(value) => [`$${Number(value).toFixed(3)} ${dataset.unit.slice(1)}`, 'MAE']}
                       cursor={{ fill: 'var(--bg-subtle)' }}
                     />
                     {isNum(baselineMae) && (
@@ -196,8 +241,8 @@ export default function ModelComparison() {
                   <thead>
                     <tr>
                       <th scope="col">Model</th>
-                      <th scope="col">MAE ($/t)</th>
-                      <th scope="col">RMSE ($/t)</th>
+                      <th scope="col">MAE ({dataset.unit})</th>
+                      <th scope="col">RMSE ({dataset.unit})</th>
                       <th scope="col">MAPE (%)</th>
                       <th scope="col">Direction (%)</th>
                       <th scope="col">Error vs persistence</th>
@@ -214,7 +259,7 @@ export default function ModelComparison() {
                         <td>{fmt(row.mae, 3)}</td>
                         <td>{fmt(row.rmse, 3)}</td>
                         <td>{fmt(row.mape, 2)}</td>
-                        <td>{fmt(row.direction, 1)}</td>
+                        <td>{fmt(row.direction, 1, 'n/a')}</td>
                         <td className={isNum(row.multiple) && row.multiple < 1 ? 'cmp-better' : undefined}>
                           {isNum(row.multiple) ? `${row.multiple.toFixed(2)}×` : '-'}
                         </td>
@@ -225,7 +270,8 @@ export default function ModelComparison() {
                 </table>
               </div>
               <p className="cmp-footnote">
-                TimesFM&apos;s margin over persistence is small and has not been tested for statistical significance.
+                Differences of a few percent are not statistically significant: test windows overlap,
+                and there is a single test period.
               </p>
               <p className="cmp-footnote">
                 Error vs persistence is MAE divided by persistence MAE; below 1.00× means the model beat
