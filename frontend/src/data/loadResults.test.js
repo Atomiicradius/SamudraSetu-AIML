@@ -17,8 +17,8 @@ const RAW_KEY = {
 };
 
 describe('loadResults normalisation', () => {
-  it('returns the four datasets in order', () => {
-    expect(data.order).toEqual(['simulated', 'bdry', 'bdi', 'bci']);
+  it('returns the six datasets in order', () => {
+    expect(data.order).toEqual(['simulated', 'bdry', 'bdi', 'bci', 'bpi', 'bhsi']);
     for (const id of data.order) expect(Object.keys(data.datasets[id].horizons).map(Number)).toEqual(HORIZONS);
   });
 

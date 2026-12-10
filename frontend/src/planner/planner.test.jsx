@@ -14,20 +14,42 @@ const results = normaliseAll(Object.fromEntries(DATASET_ORDER.map((id) => [id, r
 const sc = (over) => ({ ...DEFAULT_SCENARIO, ...over });
 
 describe('planner', () => {
-  it('Capesize uses BCI, other classes fall back to the BDI proxy', () => {
+  it('each class uses its own index; only Supramax falls back to the BDI proxy', () => {
     expect(indexFor('Capesize', snapshot)).toMatchObject({ code: 'bci', proxy: false });
-    for (const c of ['Panamax', 'Supramax', 'Handysize']) expect(indexFor(c, snapshot)).toMatchObject({ code: 'bdi', proxy: true });
-    const withBpi = { indices: { ...snapshot.indices, bpi: snapshot.indices.bdi } };
-    expect(indexFor('Panamax', withBpi)).toMatchObject({ code: 'bpi', proxy: false });
+    expect(indexFor('Panamax', snapshot)).toMatchObject({ code: 'bpi', proxy: false });
+    expect(indexFor('Handysize', snapshot)).toMatchObject({ code: 'bhsi', proxy: false });
+    expect(indexFor('Supramax', snapshot)).toMatchObject({ code: 'bdi', proxy: true });
+    // an index missing from the file is a proxy, never silently class-specific
+    const without = { indices: { bdi: snapshot.indices.bdi, bci: snapshot.indices.bci } };
+    expect(indexFor('Panamax', without)).toMatchObject({ code: 'bdi', proxy: true });
   });
 
-  it('switching vessel class changes the index and shows the proxy badge', () => {
+  it('switching vessel class changes the index; the proxy badge shows only for Supramax', () => {
     render(<PlannerView snapshot={snapshot} results={results} />);
+    const pick = (v) => fireEvent.change(screen.getByLabelText(/Vessel class/), { target: { value: v } });
     expect(screen.getByTestId('index-code').textContent).toBe('BCI');
     expect(screen.queryByTestId('proxy-badge')).toBeNull();
-    fireEvent.change(screen.getByLabelText(/Vessel class/), { target: { value: 'Panamax' } });
+    pick('Panamax');
+    expect(screen.getByTestId('index-code').textContent).toBe('BPI');
+    expect(screen.queryByTestId('proxy-badge')).toBeNull();
+    pick('Handysize');
+    expect(screen.getByTestId('index-code').textContent).toBe('BHSI');
+    pick('Supramax');
     expect(screen.getByTestId('index-code').textContent).toBe('BDI');
     expect(screen.getByTestId('proxy-badge').textContent).toBe(PROXY_BADGE);
+  });
+
+  it('BPI and BHSI cards show the ratio and interval from their results files', () => {
+    for (const [cls, code] of [['Panamax', 'bpi'], ['Handysize', 'bhsi']]) {
+      render(<PlannerView snapshot={snapshot} results={results} initial={sc({ vessel_class: cls, horizon_steps: 30 })} />);
+      for (const key of ['holt', 'lstm', 'timesfm']) {
+        const row = testedRow(results, code, key, 30);
+        expect(row).toBeTruthy();
+        expect(screen.getAllByText(new RegExp(`${row.ratio.toFixed(2)}\\u00d7 persistence`)).length).toBeGreaterThan(0);
+        expect(row.significantlyBetter).toBe(row.ci[1] < 1);
+      }
+      cleanup();
+    }
   });
 
   it('cost impact equals cargo x rate x percent change from the JSON', () => {
@@ -78,7 +100,7 @@ describe('planner', () => {
     const today = new Date('2026-12-10T00:00:00Z');
     render(<PlannerView snapshot={snapshot} results={results} today={today} />);
     expect(screen.getByTestId('stale-badge').textContent).toContain(snapshot.indices.bci.as_of);
-    fireEvent.change(screen.getByLabelText(/Vessel class/), { target: { value: 'Panamax' } });
+    fireEvent.change(screen.getByLabelText(/Vessel class/), { target: { value: 'Supramax' } });
     expect(screen.queryByTestId('stale-badge')).toBeNull();
     expect(staleInfo(snapshot.indices.bdi, today).stale).toBe(false);
     expect(staleInfo(snapshot.indices.bci, today).stale).toBe(true);

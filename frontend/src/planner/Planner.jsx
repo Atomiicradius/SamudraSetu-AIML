@@ -54,7 +54,7 @@ export function PlannerView({ snapshot, results, initial = DEFAULT_SCENARIO, tod
             {stale.stale && (
               <span className="pl-badge is-stale" data-testid="stale-badge" role="status">
                 Index data ends {index.as_of}; the source download window stopped there.
-                {code !== 'bdi' && snapshot.indices.bdi && ` The BDI proxy runs to ${snapshot.indices.bdi.as_of}.`}
+                {code !== 'bdi' && snapshot.indices.bdi && ` The Baltic Dry Index data runs to ${snapshot.indices.bdi.as_of}.`}
               </span>
             )}
           </div>

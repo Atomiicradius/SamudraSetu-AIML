@@ -42,6 +42,20 @@ describe('explorer', () => {
     expect(container.textContent).not.toContain('Walk-forward selection rejected');
   });
 
+  it('BPI and BHSI numbers on screen equal their files', () => {
+    for (const id of ['bpi', 'bhsi']) {
+      const { container } = render(<Explorer results={results} />);
+      fireEvent.click(screen.getByRole('button', { name: results.datasets[id].label }));
+      fireEvent.click(screen.getByRole('button', { name: '14 steps' }));
+      const h = raw[id].horizons['14-Day'];
+      const d = results.datasets[id].digits;
+      expect(container.textContent).toContain(h.persistence.mae.toFixed(d));
+      expect(container.textContent).toContain(h.timesfm.mae.toFixed(d));
+      expect(container.textContent).toContain(h.timesfm.mae_ratio_vs_persistence.toFixed(2));
+      cleanup();
+    }
+  });
+
   it('method and limitations render', () => {
     const { container } = render(<><Method results={results} /><Limitations /></>);
     expect(container.textContent).toContain('2,000 resamples');

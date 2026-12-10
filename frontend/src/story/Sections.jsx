@@ -6,6 +6,7 @@ import { ConeChart, WithFallback } from './LazyExtras.jsx';
 const SERIES = [
   ['Baltic Dry Index (BDI)', true, 'Daily assessed index in points, from Investing.com history.'],
   ['Baltic Capesize Index (BCI)', true, 'Daily assessed index in points, ending March 2025; negative in early 2020.'],
+  ['Baltic Panamax and Handysize (BPI, BHSI)', true, 'Daily assessed indices in points, ending March 2025; added as further checks.'],
   ['BDRY ETF', true, 'Traded dry-bulk freight ETF in USD/share, used as a stand-in for freight.'],
   ['Brent and USD/INR', true, 'Daily series from FRED (DCOILBRENTEU, DEXINUS), tested as extra LSTM inputs.'],
   ['Route-level freight rates', false, 'Seeded random walk, labelled synthetic, used as the control series.'],
