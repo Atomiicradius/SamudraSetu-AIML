@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { loadLand } from '../data/landData.js';
 import { useReducedMotion } from './motion.js';
 
 // react-globe.gl (and three.js) load as their own chunk, only when the hero mounts.
@@ -8,7 +9,7 @@ const Globe = lazy(() => import('react-globe.gl'));
 const LIME = '#C6F432';
 
 // Real coal ports. The routes between them are illustrative, not shipping data.
-const PORTS = {
+export const PORTS = {
   newcastle: { name: 'Newcastle', lat: -32.93, lng: 151.78 },
   hayPoint: { name: 'Hay Point', lat: -21.28, lng: 149.3 },
   richardsBay: { name: 'Richards Bay', lat: -28.8, lng: 32.08 },
@@ -19,7 +20,7 @@ const PORTS = {
   qinhuangdao: { name: 'Qinhuangdao', lat: 39.92, lng: 119.62 },
   robertsBank: { name: 'Roberts Bank', lat: 49.02, lng: -123.17 },
 };
-const ROUTES = [
+export const ROUTES = [
   ['newcastle', 'paradip'], ['hayPoint', 'krishnapatnam'], ['richardsBay', 'mundra'],
   ['balikpapan', 'paradip'], ['hayPoint', 'qinhuangdao'], ['robertsBank', 'qinhuangdao'],
 ];
@@ -42,6 +43,8 @@ export default function HeroGlobe() {
   const wrap = useRef(null);
   const globe = useRef(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
+  const [land, setLand] = useState([]);
+  useEffect(() => { let on = true; loadLand('50m').then((f) => on && setLand(f.features ?? [f])).catch(() => {}); return () => { on = false; }; }, []);
   const [ok] = useState(webglAvailable);
   const touch = useMemo(coarse, []);
 
@@ -104,6 +107,8 @@ export default function HeroGlobe() {
           <Globe ref={globe} width={size.w} height={size.h} globeOffset={offset} backgroundColor="rgba(0,0,0,0)" onGlobeReady={onReady}
             globeImageUrl={`${import.meta.env.BASE_URL}globe/earth-night.jpg`}
             showAtmosphere atmosphereColor="#3B82F6" atmosphereAltitude={0.22}
+            polygonsData={land} polygonCapColor={() => 'rgba(90,140,220,0.10)'} polygonSideColor={() => 'rgba(0,0,0,0)'}
+            polygonStrokeColor={() => 'rgba(125,211,252,0.55)'} polygonAltitude={0.0012} polygonsTransitionDuration={0}
             pointsData={points} pointLat="lat" pointLng="lng" pointColor={() => LIME} pointAltitude={0.012} pointRadius={0.42} pointLabel="name"
             ringsData={points} ringLat="lat" ringLng="lng" ringColor={() => (t) => `rgba(198,244,50,${1 - t})`}
             ringMaxRadius={3} ringPropagationSpeed={reduced ? 0 : 1.6} ringRepeatPeriod={reduced ? 0 : 1800}

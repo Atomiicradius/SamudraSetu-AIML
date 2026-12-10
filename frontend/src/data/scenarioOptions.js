@@ -20,7 +20,8 @@ export const DEFAULT_SCENARIO = {
   reference_rate_usd_per_mt: 20,
 };
 
-// [lat, lng] of the origin hubs and Indian ports (same points as the original route map).
+// [lat, lng] of the origin hubs and Indian ports. Checked against the Natural Earth coastline
+// (src/data/ports.test.js): every point lies within a few km of the real coast.
 export const COORDS = {
   Australia: [-32.9283, 151.7817],
   'United States': [36.8468, -76.2951],
@@ -28,12 +29,12 @@ export const COORDS = {
   Indonesia: [-1.2379, 116.8529],
   Russia: [43.1155, 131.8855],
   Paradip: [20.2631, 86.67],
-  Visakhapatnam: [17.6868, 83.2185],
+  Visakhapatnam: [17.69, 83.29], // the harbour, not the city centre
   Gangavaram: [17.621, 83.232],
   Gopalpur: [19.2613, 84.9075],
-  Dhamra: [20.47, 86.9],
-  'Sagar/Sandheads': [21.6543, 88.0815],
-  Haldia: [22.0257, 88.1583],
+  Dhamra: [20.77, 86.95],
+  'Sagar/Sandheads': [21.64, 88.08], // Sagar Island, at the mouth of the Hooghly
+  Haldia: [22.03, 88.1],
 };
 
 // Which index forecasts each vessel class. A class whose own index is missing from

@@ -377,3 +377,5 @@ body.story-body { background: #070B14; margin: 0; }
 @keyframes pl-pop { from { transform: scale(0.2); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .pl-map-draw { animation: none; stroke-dashoffset: 0; } .pl-pop, .pl-flash { animation: none; } }
 @media (max-width: 520px) { .pl-voyage-stats { grid-template-columns: minmax(0, 1fr); } }
+
+.pl-map-land { fill: rgba(125, 211, 252, 0.10); stroke: rgba(125, 211, 252, 0.45); stroke-width: 0.4; }
