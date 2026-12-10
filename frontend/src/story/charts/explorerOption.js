@@ -39,11 +39,11 @@ function render(params, api) {
   return {
     type: 'group',
     children: [
-      { type: 'line', ...tr, shape: { x1: cx, y1, x2: cx, y2: y }, style: { stroke: color, lineWidth: 4, opacity: op * 0.85, lineCap: 'round' } },
-      { type: 'line', ...tr, shape: { x1: cx, y1: yLo, x2: cx, y2: yHi }, style: wh },
+      { type: 'line', ...tr, shape: { x1: cx, y1, x2: cx, y2: y }, style: { stroke: color, lineWidth: 4, opacity: op * 0.85, lineCap: 'round' }, enterFrom: { shape: { y2: y1 } } },
+      { type: 'line', ...tr, shape: { x1: cx, y1: yLo, x2: cx, y2: yHi }, style: wh, enterFrom: { shape: { y1: y1, y2: y1 }, style: { opacity: 0 } } },
       { type: 'line', ...tr, shape: { x1: cx - 6, y1: yLo, x2: cx + 6, y2: yLo }, style: wh },
       { type: 'line', ...tr, shape: { x1: cx - 6, y1: yHi, x2: cx + 6, y2: yHi }, style: wh },
-      { type: 'circle', ...tr, shape: { cx, cy: y, r: 9 }, style: { fill: color, opacity: op } },
+      { type: 'circle', ...tr, shape: { cx, cy: y, r: 9 }, style: { fill: color, opacity: op }, enterFrom: { shape: { cy: y1 }, style: { opacity: 0 } } },
       { type: 'circle', ...tr, shape: { cx, cy: y, r: 15 }, style: { fill: 'none', stroke: LIME, lineWidth: 2.4, opacity: sig ? op : 0 } },
     ],
   };
@@ -62,7 +62,7 @@ export function explorerOption(dataset, horizon, hoverId = null) {
     };
   });
   return {
-    animationDuration: 700, animationDurationUpdate: 650, animationEasing: 'cubicOut',
+    animationDuration: 1000, animationDurationUpdate: 650, animationEasing: 'cubicOut', animationDelay: (i) => i * 120,
     grid: { left: 56, right: 24, top: 24, bottom: 44 },
     tooltip: {
       ...tooltipStyle, trigger: 'item',

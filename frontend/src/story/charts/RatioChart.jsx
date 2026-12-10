@@ -16,7 +16,7 @@ export default function RatioChart({ dataset, models, height = 340, label, morph
     data.forEach((v) => v != null && values.push(v));
     series.push({
       id: m.id, name: m.label, type: 'line', data, symbolSize: 9, lineStyle: { width: 3, color },
-      itemStyle: { color }, smooth: false, emphasis: { focus: 'series', lineStyle: { width: 5 }, scale: 1.4 }, blur: { lineStyle: { opacity: 0.15 }, itemStyle: { opacity: 0.15 } }, animationDuration: 1400, animationEasing: 'cubicOut',
+      itemStyle: { color }, smooth: false, animationDelay: series.length * 180, emphasis: { focus: 'series', lineStyle: { width: 5 }, scale: 1.4 }, blur: { lineStyle: { opacity: 0.15 }, itemStyle: { opacity: 0.15 } }, animationEasing: 'cubicOut',
     });
     const whiskers = rows.map((r, i) => (r?.ci ? [i, r.ci[0], r.ci[1]] : null)).filter(Boolean);
     whiskers.forEach((w) => values.push(w[1], w[2]));

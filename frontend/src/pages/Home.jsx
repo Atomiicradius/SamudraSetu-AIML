@@ -3,16 +3,12 @@ import { formatRatio } from '../data/loadResults.js';
 import CountUp from '../story/CountUp.jsx';
 import DataGate from '../story/DataGate.jsx';
 import Hero from '../story/Hero.jsx';
+import HoloCard, { HoloGrid } from '../story/HoloCard.jsx';
 import JourneyPanel from '../story/Journey.jsx';
 import { headlineStats } from '../story/storyMath.js';
 
 function Stat({ label, children }) {
-  return (
-    <div className="st-stat">
-      <div className="st-stat-value">{children}</div>
-      <div className="st-stat-label">{label}</div>
-    </div>
-  );
+  return <HoloCard variant="stat" value={children} label={label} />;
 }
 
 const CARDS = [
@@ -26,7 +22,7 @@ function Headline({ results }) {
   const s = headlineStats(results);
   return (
     <section className="st-section st-headline" aria-label="Headline numbers">
-      <div className="st-stats">
+      <HoloGrid cols={3}>
         <Stat label="worst error multiple of the first, leaky LSTM vs persistence on the simulated series">
           <CountUp value={s.leakyWorst} decimals={1} suffix="×" />
         </Stat>
@@ -38,7 +34,7 @@ function Headline({ results }) {
         <Stat label={`of ${s.comparisons} comparisons with an interval stayed entirely below persistence`}>
           <CountUp value={s.wins} decimals={0} />
         </Stat>
-      </div>
+      </HoloGrid>
       <p className="st-note">A ratio below 1.00× means a smaller average error than repeating the last value.
         {s.best && ` Best case here: ${formatRatio(s.best.row.ratio, 2)}.`}</p>
     </section>
@@ -58,15 +54,13 @@ export default function Home() {
         )}
       </DataGate>
       <section className="st-section" aria-label="Explore the project">
-        <div className="st-cards">
+        <HoloGrid cols={4}>
           {CARDS.map((c) => (
-            <Link key={c.to} to={c.to} className="st-card">
-              <span className="st-card-title">{c.title}</span>
-              <span className="st-card-text">{c.text}</span>
-              <span className="st-card-arrow" aria-hidden="true">→</span>
-            </Link>
+            <HoloCard as={Link} key={c.to} to={c.to} title={c.title} className="holo-link">
+              {c.text} <span className="st-card-arrow" aria-hidden="true">&rarr;</span>
+            </HoloCard>
           ))}
-        </div>
+        </HoloGrid>
       </section>
     </>
   );

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { DATASET_ORDER, HORIZONS, formatCi, formatRatio } from '../data/loadResults.js';
+import HoloCard, { HoloGrid } from './HoloCard.jsx';
 import { modelColor } from './charts/explorerOption.js';
 import { ExplorerChart, WithFallback } from './LazyExtras.jsx';
 
@@ -60,11 +61,10 @@ export default function Explorer({ results }) {
             </button>
           </div>
         </div>
-        <p className="st-callout" role="note">{dataset.note}</p>
 
         <div className="st-panel">
           <WithFallback height={300}>
-            <ExplorerChart dataset={dataset} horizon={horizon} hoverId={hoverId} onHover={setHoverId} height={340}
+            <ExplorerChart key={id} dataset={dataset} horizon={horizon} hoverId={hoverId} onHover={setHoverId} height={340}
               label={`Error as a multiple of persistence by model, ${dataset.label}, ${horizon} steps`} />
           </WithFallback>
         </div>
@@ -102,17 +102,20 @@ export default function Explorer({ results }) {
           </table>
         </div>
 
-        <div className="st-notes">
+        <HoloGrid cols={3}>
+          <HoloCard variant={dataset.id === 'simulated' || dataset.id === 'bdry' ? 'warning' : 'info'} title="About this series">{dataset.note}</HoloCard>
           {dataset.macro?.inputs === 'bdi_only' && (
-            <p>Brent and USD/INR were tested as extra LSTM inputs. Walk-forward selection rejected them (no macro variant beat persistence), so the final model uses BDI history only.</p>
+            <HoloCard variant="note" title="Macro inputs" lead="Tested, then dropped.">Brent and USD/INR were tested as extra LSTM inputs. Walk-forward selection rejected them (no macro variant beat persistence), so the final model uses BDI history only.</HoloCard>
           )}
+          <HoloCard title="Reading the ratio" lead="Below 1.00× is better.">Error vs persistence is MAE divided by persistence MAE. Below 1.00× means a smaller average error than repeating the last value.</HoloCard>
           {hasCi
-            ? <p>A tick appears only when the whole 95% interval is below 1.00. The interval comes from a paired moving-block bootstrap (blocks of {dataset.protocol.bootstrapBlock}, {dataset.protocol.bootstrapResamples?.toLocaleString('en-US')} resamples) of the model&apos;s MAE divided by persistence MAE.</p>
-            : <p>This dataset has no bootstrap interval, so no model is marked as better than persistence.</p>}
-          <p>Differences of a few percent are not statistically significant: test windows overlap, and there is a single test period.</p>
-          <p>Calibrated coverage is TimesFM&apos;s P10 to P90 range rescaled per horizon (split conformal, 80% target), fitted on pre-test windows only and applied once to the test windows.</p>
-          <p>Persistence never predicts a direction, so its direction accuracy is n/a. Error vs persistence is MAE divided by persistence MAE.</p>
-        </div>
+            ? <HoloCard title="The tick rule" lead="Only a clear win gets a tick.">It needs the whole 95% interval below 1.00, from a paired moving-block bootstrap (blocks of {dataset.protocol.bootstrapBlock}, {dataset.protocol.bootstrapResamples?.toLocaleString('en-US')} resamples).</HoloCard>
+            : <HoloCard variant="warning" title="No interval here" lead="No bootstrap was run.">So no model is marked as better than persistence on this dataset.</HoloCard>}
+          <HoloCard variant="note" title="Small gaps are noise" lead="A few percent is not significant.">Test windows overlap, and there is a single test period.</HoloCard>
+          <HoloCard title="Calibrated coverage" lead="Rescaled P10 to P90.">Per horizon (split conformal, 80% target), fitted on pre-test windows only and applied once to the test windows.</HoloCard>
+          <HoloCard variant="note" title="Direction" lead="Persistence has none.">It never predicts a direction, so its direction accuracy is n/a.</HoloCard>
+          <HoloCard variant="stat" value={dataset.nTestWindows} label="test windows per model and horizon" />
+        </HoloGrid>
       </>
     </section>
   );
